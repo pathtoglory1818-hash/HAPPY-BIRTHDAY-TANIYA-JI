@@ -1,33 +1,44 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Birthday Surprise Pro</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Birthday Surprise Pro — For Taniya</title>
+
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <!-- React and ReactDOM -->
-    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
-    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
-    <!-- Babel for JSX -->
+    <!-- React & ReactDOM -->
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js" crossorigin></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js" crossorigin></script>
+    <!-- Babel Standalone for JSX -->
     <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Dancing+Script:wght@700&family=Inter:wght@400;500;600;700;900&family=Playfair+Display:ital,wght@0,600;0,700;1,400&display=swap" rel="stylesheet" />
+
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;900&family=Dancing+Script:wght@700&display=swap');
-        
-        :root {
-            --app-height: 100%;
+        *, *::before, *::after {
+            box-sizing: border-box;
         }
 
-        body { 
-            font-family: 'Inter', sans-serif; 
-            margin: 0; 
-            padding: 0; 
+        :root {
+            --spot-x: 50%;
+            --spot-y: 50%;
+        }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            min-height: 100%;
+            font-family: 'Inter', sans-serif;
             overscroll-behavior: none;
-            background-color: #0f172a; /* Dark background default */
-            color: white;
+            background-color: #090d1a;
+            color: #ffffff;
             overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
         }
 
         .min-h-screen-safe {
@@ -35,112 +46,189 @@
             min-height: 100dvh;
         }
 
-        button {
+        button, a {
             touch-action: manipulation;
             -webkit-tap-highlight-color: transparent;
         }
 
         /* Glassmorphism */
         .glass-card {
-            background: rgba(255, 255, 255, 0.1);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.2);
-            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.1);
+            background: rgba(255, 255, 255, 0.09);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
         }
-        
-        /* Floating animations */
+
+        /* Dynamic spotlight via CSS variables (zero React re-renders) */
+        .stage-spotlight {
+            background: radial-gradient(
+                circle 260px at var(--spot-x) var(--spot-y),
+                rgba(255, 255, 255, 0.12) 0%,
+                transparent 100%
+            );
+        }
+
+        /* Entrance animations */
+        @keyframes fadeZoom {
+            0% { opacity: 0; transform: scale(0.94); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-zoom {
+            animation: fadeZoom 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+        }
+
+        @keyframes slideUp {
+            0% { opacity: 0; transform: translateY(24px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+        .animate-slide-up {
+            animation: slideUp 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        /* Floating hearts */
         @keyframes float {
             0%, 100% { transform: translateY(0px) rotate(0deg); }
-            50% { transform: translateY(-20px) rotate(5deg); }
+            50% { transform: translateY(-20px) rotate(6deg); }
         }
-        .animate-float { animation: float 6s ease-in-out infinite; }
-        
+        .animate-float {
+            animation: float 6s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        /* Heartbeat */
         @keyframes heartbeat {
             0%, 100% { transform: scale(1); }
-            15% { transform: scale(1.15); }
+            15% { transform: scale(1.14); }
             30% { transform: scale(1); }
-            45% { transform: scale(1.15); }
+            45% { transform: scale(1.14); }
             60% { transform: scale(1); }
         }
-        .animate-heartbeat { animation: heartbeat 2s infinite; }
-
-        /* Confetti */
-        @keyframes confetti-fall {
-            0% { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 1; }
-            100% { transform: translateY(110vh) rotate(720deg) scale(0.5); opacity: 0; }
+        .animate-heartbeat {
+            animation: heartbeat 2s infinite;
         }
 
-        /* Balloon Animations */
+        /* Confetti fall */
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg) scale(1); opacity: 1; }
+            85% { opacity: 0.9; }
+            100% { transform: translateY(112vh) rotate(720deg) scale(0.6); opacity: 0; }
+        }
+        .animate-confetti-fall {
+            animation: confettiFall linear infinite;
+            will-change: transform, opacity;
+        }
+
+        /* Balloons */
         @keyframes floatUp {
             0% { transform: translateY(110vh) rotate(0deg); }
-            100% { transform: translateY(-150vh) rotate(10deg); }
+            100% { transform: translateY(-145vh) rotate(8deg); }
         }
         @keyframes sway {
-            0% { transform: translateX(-20px) rotate(-5deg); }
-            100% { transform: translateX(20px) rotate(5deg); }
+            0% { transform: translateX(-18px) rotate(-4deg); }
+            100% { transform: translateX(18px) rotate(4deg); }
         }
         .balloon-base {
-            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.8), transparent 40%), inherit;
-            box-shadow: inset -5px -5px 15px rgba(0,0,0,0.2);
+            background-image: radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.8), transparent 42%);
+            box-shadow: inset -6px -6px 16px rgba(0, 0, 0, 0.24);
         }
 
-        /* Balloon Pop Particle */
+        /* Balloon pop particles */
         @keyframes popOut {
             0% { transform: scale(0) translate(0, 0); opacity: 1; }
-            100% { transform: scale(1) var(--translate); opacity: 0; }
+            100% { transform: scale(1.1) var(--translate); opacity: 0; }
         }
         .pop-particle {
-            animation: popOut 0.5s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
+            animation: popOut 0.48s cubic-bezier(0.1, 0.8, 0.3, 1) forwards;
         }
 
-        /* Velvet Curtains */
+        /* Velvet curtains */
         .curtain-texture {
-            background: linear-gradient(to right, 
-                #450a0a 0%, #7f1d1d 10%, #991b1b 20%, #7f1d1d 30%, 
-                #450a0a 40%, #7f1d1d 50%, #991b1b 60%, #7f1d1d 70%, 
-                #450a0a 80%, #7f1d1d 90%, #991b1b 100%);
+            background: linear-gradient(
+                to right,
+                #450a0a 0%, #7f1d1d 10%, #991b1b 20%, #7f1d1d 30%,
+                #450a0a 40%, #7f1d1d 50%, #991b1b 60%, #7f1d1d 70%,
+                #450a0a 80%, #7f1d1d 90%, #991b1b 100%
+            );
             background-size: 200% 100%;
-            box-shadow: inset 0 0 50px rgba(0,0,0,0.8);
+            box-shadow: inset 0 0 60px rgba(0, 0, 0, 0.85);
         }
 
-        /* Lights & Cake */
+        /* Fairy light bulbs */
         @keyframes bulbGlow {
-            0%, 100% { opacity: 0.8; filter: brightness(1) drop-shadow(0 0 8px rgba(255,165,0,0.6)); }
-            50% { opacity: 1; filter: brightness(1.5) drop-shadow(0 0 20px rgba(255,255,0,1)); }
+            0%, 100% {
+                opacity: 0.78;
+                filter: brightness(1) drop-shadow(0 0 8px rgba(255, 165, 0, 0.6));
+            }
+            50% {
+                opacity: 1;
+                filter: brightness(1.45) drop-shadow(0 0 18px rgba(255, 240, 120, 0.95));
+            }
         }
-        .diwali-bulb { animation: bulbGlow 1.5s infinite alternate; }
-        
-        @keyframes flicker {
-            0%, 100% { transform: scale(1) rotate(-1deg); filter: blur(0px) drop-shadow(0 0 10px #f97316); }
-            25% { transform: scale(1.1) rotate(2deg); filter: blur(1px) drop-shadow(0 0 15px #facc15); }
-            50% { transform: scale(0.95) rotate(-2deg); filter: blur(0px) drop-shadow(0 0 8px #ea580c); }
-            75% { transform: scale(1.05) rotate(1deg); filter: blur(1px) drop-shadow(0 0 20px #fbbf24); }
-        }
-        .animate-flame { transform-origin: 100px 18px; animation: flicker 0.15s infinite alternate; }
-
-        @keyframes splitLeft {
-            0% { transform: translateX(0) rotate(0deg); }
-            100% { transform: translateX(-40px) rotate(-10deg); opacity: 0.9; }
-        }
-        @keyframes splitRight {
-            0% { transform: translateX(0) rotate(0deg); }
-            100% { transform: translateX(40px) rotate(10deg); opacity: 0.9; }
+        .diwali-bulb {
+            animation: bulbGlow 1.5s infinite alternate;
         }
 
-        .cut-left { animation: splitLeft 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; transform-origin: center bottom; transform-box: fill-box; }
-        .cut-right { animation: splitRight 1.5s cubic-bezier(0.4, 0, 0.2, 1) forwards; transform-origin: center bottom; transform-box: fill-box; }
-
-        .handwritten { font-family: 'Dancing Script', cursive; }
-
-        /* Gallery Hover */
-        .polaroid-card {
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        /* Voice note equalizer bars */
+        @keyframes waveBounce {
+            0%, 100% { transform: scaleY(0.32); }
+            50% { transform: scaleY(1); }
         }
-        .polaroid-card:hover {
-            transform: scale(1.05) translateY(-10px) rotate(0deg) !important;
-            z-index: 50;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        .wave-bar {
+            transform-origin: center;
+            animation: waveBounce 0.75s ease-in-out infinite;
+        }
+
+        /* Handwritten script */
+        .handwritten {
+            font-family: 'Dancing Script', cursive;
+        }
+
+        /* Canvas footer bar */
+        .wish-footer-bar {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(6, 11, 26, 0.62);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border: 1px solid rgba(230, 200, 149, 0.22);
+            font-family: 'Cormorant Garamond', Georgia, serif;
+            font-size: 13px;
+            letter-spacing: 0.1em;
+            color: rgba(230, 200, 149, 0.75);
+        }
+        .wish-footer-btn {
+            background: none;
+            border: none;
+            color: rgba(230, 200, 149, 0.82);
+            font-family: inherit;
+            font-size: inherit;
+            letter-spacing: inherit;
+            cursor: pointer;
+            padding: 4px 6px;
+            border-radius: 6px;
+            transition: color 0.2s ease, background-color 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+            white-space: nowrap;
+        }
+        .wish-footer-btn:hover {
+            color: #ffd16e;
+            background: rgba(214, 170, 92, 0.14);
+        }
+        @media (max-width: 520px) {
+            .wish-footer-bar {
+                gap: 8px;
+                padding: 5px 12px;
+                font-size: 11px;
+            }
+            .hide-mobile {
+                display: none;
+            }
         }
     </style>
 </head>
@@ -148,157 +236,2054 @@
     <div id="root"></div>
 
     <script type="text/babel">
-        const { useState, useEffect, useRef, useMemo } = React;
+        const { useState, useEffect, useRef, useMemo, useCallback } = React;
 
-        const Icon = ({ name, size = 24, className = "", fill = "none" }) => {
-            const [svg, setSvg] = useState("");
-            useEffect(() => {
-                if (window.lucide) {
-                    const icon = window.lucide.icons[name];
-                    if (icon) {
-                        const svgElement = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-                        svgElement.setAttribute("width", size);
-                        svgElement.setAttribute("height", size);
-                        svgElement.setAttribute("viewBox", "0 0 24 24");
-                        svgElement.setAttribute("fill", fill);
-                        svgElement.setAttribute("stroke", "currentColor");
-                        svgElement.setAttribute("stroke-width", "2");
-                        svgElement.setAttribute("stroke-linecap", "round");
-                        svgElement.setAttribute("stroke-linejoin", "round");
-                        icon[1].forEach(path => {
-                            const p = document.createElementNS("http://www.w3.org/2000/svg", path[0]);
-                            Object.entries(path[1]).forEach(([k, v]) => p.setAttribute(k, v));
-                            svgElement.appendChild(p);
-                        });
-                        setSvg(svgElement.outerHTML);
-                    }
+        // =========================================================================
+        // 1. ERROR BOUNDARY (Prevents Blank Screens on Unexpected Errors)
+        // =========================================================================
+        class ErrorBoundary extends React.Component {
+            constructor(props) {
+                super(props);
+                this.state = { hasError: false, errorMsg: '' };
+            }
+            static getDerivedStateFromError(error) {
+                return { hasError: true, errorMsg: error?.message || 'Unexpected error' };
+            }
+            render() {
+                if (this.state.hasError) {
+                    return (
+                        <div className="min-h-screen-safe flex flex-col items-center justify-center bg-slate-950 text-white p-6 text-center">
+                            <h1 className="text-2xl font-bold text-pink-400 mb-3">Oops! Something went wrong.</h1>
+                            <p className="text-slate-300 text-sm mb-6 max-w-md">{this.state.errorMsg}</p>
+                            <button
+                                onClick={() => window.location.reload()}
+                                className="px-6 py-3 bg-pink-500 hover:bg-pink-400 rounded-full font-bold text-white"
+                            >
+                                Reload Surprise
+                            </button>
+                        </div>
+                    );
                 }
-            }, [name, size, fill]);
-            return <span className={className} dangerouslySetInnerHTML={{ __html: svg }} />;
+                return this.props.children;
+            }
+        }
+
+        // =========================================================================
+        // 2. SYNTHESIZED WEB AUDIO ENGINE (Stage & UI Effects)
+        // =========================================================================
+        const createSoundEngine = () => {
+            let ctx = null;
+            const getCtx = () => {
+                try {
+                    if (!ctx) {
+                        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                        if (AudioCtx) ctx = new AudioCtx();
+                    }
+                    if (ctx && ctx.state === 'suspended') {
+                        ctx.resume().catch(() => {});
+                    }
+                } catch (_) {}
+                return ctx;
+            };
+
+            return {
+                playPop(muted) {
+                    if (muted) return;
+                    const c = getCtx();
+                    if (!c) return;
+                    try {
+                        const now = c.currentTime;
+                        const osc = c.createOscillator();
+                        const gain = c.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(520, now);
+                        osc.frequency.exponentialRampToValueAtTime(90, now + 0.09);
+                        gain.gain.setValueAtTime(0.18, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+                        osc.connect(gain);
+                        gain.connect(c.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.11);
+                    } catch (_) {}
+                },
+                playChime(muted) {
+                    if (muted) return;
+                    const c = getCtx();
+                    if (!c) return;
+                    try {
+                        const now = c.currentTime;
+                        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+                            const osc = c.createOscillator();
+                            const gain = c.createGain();
+                            osc.type = 'triangle';
+                            osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+                            gain.gain.setValueAtTime(0.001, now + idx * 0.08);
+                            gain.gain.linearRampToValueAtTime(0.08, now + idx * 0.08 + 0.03);
+                            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.08 + 0.65);
+                            osc.connect(gain);
+                            gain.connect(c.destination);
+                            osc.start(now + idx * 0.08);
+                            osc.stop(now + idx * 0.08 + 0.7);
+                        });
+                    } catch (_) {}
+                },
+                playDodge(muted) {
+                    if (muted) return;
+                    const c = getCtx();
+                    if (!c) return;
+                    try {
+                        const now = c.currentTime;
+                        const osc = c.createOscillator();
+                        const gain = c.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(300, now);
+                        osc.frequency.exponentialRampToValueAtTime(640, now + 0.12);
+                        gain.gain.setValueAtTime(0.08, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+                        osc.connect(gain);
+                        gain.connect(c.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.14);
+                    } catch (_) {}
+                }
+            };
         };
 
-        // Reusable Background Particles for Setup Screens
-        const SetupBackground = () => (
+        const sound = createSoundEngine();
+
+        // =========================================================================
+        // 3. ZERO-DEPENDENCY INLINE SVG ICON COMPONENT
+        // =========================================================================
+        const Icon = React.memo(({ name, size = 24, className = "", fill = "none" }) => {
+            const paths = {
+                heart: <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />,
+                power: (
+                    <>
+                        <path d="M12 2v10" />
+                        <path d="M18.4 6.6a9 9 0 1 1-12.77.04" />
+                    </>
+                ),
+                sparkles: (
+                    <>
+                        <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                        <path d="M20 3v4" />
+                        <path d="M22 5h-4" />
+                    </>
+                ),
+                star: <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2" />,
+                instagram: (
+                    <>
+                        <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                        <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                        <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                    </>
+                ),
+                sun: (
+                    <>
+                        <circle cx="12" cy="12" r="4" />
+                        <path d="M12 2v2" /><path d="M12 20v2" />
+                        <path d="m4.93 4.93 1.41 1.41" /><path d="m17.66 17.66 1.41 1.41" />
+                        <path d="M2 12h2" /><path d="M20 12h2" />
+                        <path d="m6.34 17.66-1.41 1.41" /><path d="m19.07 4.93-1.41 1.41" />
+                    </>
+                ),
+                gift: (
+                    <>
+                        <rect x="3" y="8" width="18" height="4" rx="1" />
+                        <path d="M12 8v13" />
+                        <path d="M19 12v7a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-7" />
+                        <path d="M7.5 8a2.5 2.5 0 0 1 0-5A4.8 8 0 0 1 12 8a4.8 8 0 0 1 4.5-5 2.5 2.5 0 0 1 0 5" />
+                    </>
+                ),
+                'rotate-ccw': (
+                    <>
+                        <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
+                        <path d="M3 3v5h5" />
+                    </>
+                ),
+                'volume-2': (
+                    <>
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <path d="M15.54 8.46a5 5 0 0 1 0 7.07" />
+                        <path d="M19.07 4.93a10 10 0 0 1 0 14.14" />
+                    </>
+                ),
+                'volume-x': (
+                    <>
+                        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" />
+                        <line x1="22" x2="16" y1="9" y2="15" />
+                        <line x1="16" x2="22" y1="9" y2="15" />
+                    </>
+                ),
+                play: <polygon points="6 3 20 12 6 21 6 3" />,
+                pause: (
+                    <>
+                        <rect x="6" y="4" width="4" height="16" rx="1" />
+                        <rect x="14" y="4" width="4" height="16" rx="1" />
+                    </>
+                ),
+                mic: (
+                    <>
+                        <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z" />
+                        <path d="M19 10v2a7 7 0 0 1-14 0v-2" />
+                        <line x1="12" x2="12" y1="19" y2="22" />
+                    </>
+                ),
+                headphones: (
+                    <>
+                        <path d="M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3" />
+                    </>
+                ),
+                cake: (
+                    <>
+                        <path d="M20 21v-8a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8" />
+                        <path d="M4 16s.5-1 2-1 2.5 2 4 2 2.5-2 4-2 2.5 2 4 2 2-1 2-1" />
+                        <path d="M2 21h20" />
+                        <path d="M7 8v3" />
+                        <path d="M12 8v3" />
+                        <path d="M17 8v3" />
+                        <path d="M7 4h.01" />
+                        <path d="M12 4h.01" />
+                        <path d="M17 4h.01" />
+                    </>
+                ),
+                'arrow-right': (
+                    <>
+                        <path d="M5 12h14" />
+                        <path d="m12 5 7 7-7 7" />
+                    </>
+                )
+            };
+
+            return (
+                <svg
+                    width={size}
+                    height={size}
+                    viewBox="0 0 24 24"
+                    fill={fill}
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className={className}
+                    aria-hidden="true"
+                >
+                    {paths[name] || null}
+                </svg>
+            );
+        });
+
+        // =========================================================================
+        // 4. MEMOIZED BACKGROUND HEARTS & CELEBRATION CONFETTI
+        // =========================================================================
+        const SETUP_HEARTS = Array.from({ length: 28 }, (_, i) => ({
+            id: i,
+            emoji: ['❤️', '💖', '💕', '💗', '💘'][i % 5],
+            left: `${(i * 37 + 7) % 96}%`,
+            top: `${(i * 29 + 11) % 94}%`,
+            delay: `${(i * 0.43) % 5}s`,
+            duration: `${5.2 + (i % 5) * 1.1}s`,
+            size: `${13 + (i % 4) * 5}px`
+        }));
+
+        const SetupBackground = React.memo(() => (
             <div className="absolute inset-0 overflow-hidden pointer-events-none z-0">
-                <div className="absolute inset-0 bg-gradient-to-br from-indigo-900 via-purple-900 to-slate-900" />
-                {[...Array(30)].map((_, i) => (
-                    <div 
-                        key={i}
-                        className="absolute animate-float opacity-40"
+                <div className="absolute inset-0 bg-gradient-to-br from-indigo-950 via-purple-950 to-slate-950" />
+                <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full bg-pink-600/20 blur-[120px]" />
+                <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full bg-indigo-500/20 blur-[120px]" />
+                {SETUP_HEARTS.map((h) => (
+                    <div
+                        key={h.id}
+                        className="absolute animate-float opacity-35"
                         style={{
-                            left: `${Math.random() * 100}%`,
-                            top: `${Math.random() * 100}%`,
-                            animationDelay: `${Math.random() * 5}s`,
-                            animationDuration: `${5 + Math.random() * 5}s`,
-                            fontSize: `${10 + Math.random() * 20}px`
+                            left: h.left,
+                            top: h.top,
+                            animationDelay: h.delay,
+                            animationDuration: h.duration,
+                            fontSize: h.size
                         }}
                     >
-                        {['❤️', '💖', '💕', '💗', '💘'][i % 5]}
+                        {h.emoji}
                     </div>
                 ))}
             </div>
-        );
+        ));
+
+        const CONFETTI_PIECES = Array.from({ length: 65 }, (_, i) => {
+            const colors = ['#f472b6', '#818cf8', '#fbbf24', '#34d399', '#f87171', '#c084fc'];
+            const size = 6 + (i % 5) * 2;
+            const isCircle = i % 3 === 0;
+            return {
+                id: i,
+                color: colors[i % colors.length],
+                left: `${(i * 19 + 3) % 98}%`,
+                width: `${size}px`,
+                height: `${isCircle ? size : size * 2}px`,
+                radius: isCircle ? '50%' : '2px',
+                delay: `${(i * 0.27) % 4.5}s`,
+                duration: `${3.6 + (i % 5) * 0.85}s`
+            };
+        });
+
+        const StunningConfetti = React.memo(() => (
+            <div className="fixed inset-0 pointer-events-none z-40 overflow-hidden">
+                {CONFETTI_PIECES.map((c) => (
+                    <div
+                        key={c.id}
+                        className="absolute animate-confetti-fall shadow-sm"
+                        style={{
+                            backgroundColor: c.color,
+                            left: c.left,
+                            top: '-6%',
+                            width: c.width,
+                            height: c.height,
+                            borderRadius: c.radius,
+                            animationDelay: c.delay,
+                            animationDuration: c.duration
+                        }}
+                    />
+                ))}
+            </div>
+        ));
+
+        // =========================================================================
+        // 5. FULL-SCREEN 3D INTERACTIVE "MAKE A WISH" CANVAS
+        // =========================================================================
+        const MakeAWishCanvas = React.memo(({ isMuted, onToggleMute, onContinueToWishes }) => {
+            const canvasRef = useRef(null);
+            const isMutedRef = useRef(isMuted);
+            const resetFnRef = useRef(null);
+            const [isFinale, setIsFinale] = useState(false);
+
+            useEffect(() => {
+                isMutedRef.current = isMuted;
+            }, [isMuted]);
+
+            useEffect(() => {
+                const canvas = canvasRef.current;
+                if (!canvas) return;
+                const ctx = canvas.getContext('2d');
+                if (!ctx) return;
+
+                const STAGE_W = 800;
+                const STAGE_H = 1000;
+                const CAKE_BASE_Y = 640;
+
+                const PALETTE = {
+                    bgCenter: '#0c1738',
+                    bgEdge: '#040712',
+                    ivory: '#f8edd9',
+                    champagne: '#e6c895',
+                    gold: '#d6aa5c',
+                    sparks: ['#ffd16e', '#ffa55c', '#ffb0c6', '#b0ceff', '#b9e8d2', '#f5dea6']
+                };
+
+                const PHASE = {
+                    TITLE: 'TITLE',
+                    CAKE_IN: 'CAKE_IN',
+                    CANDLES: 'CANDLES',
+                    PROMPT: 'PROMPT',
+                    WAIT_WISH: 'WAIT_WISH',
+                    WISH_MADE: 'WISH_MADE',
+                    FINALE: 'FINALE'
+                };
+
+                const clamp = (v, a = 0, b = 1) => (v < a ? a : v > b ? b : v);
+                const lerp = (a, b, t) => a + (b - a) * t;
+                const smoothstep = (t) => {
+                    const c = clamp(t);
+                    return c * c * (3 - 2 * c);
+                };
+                const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+                const easeOutBack = (t, s = 1.65) => {
+                    const c = clamp(t) - 1;
+                    return 1 + c * c * ((s + 1) * c + s);
+                };
+                const rand = (min, max) => min + Math.random() * (max - min);
+                const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+                // Cross-browser rounded rectangle path helper
+                const drawRoundRect = (c, x, y, w, h, radii) => {
+                    const r = Array.isArray(radii)
+                        ? radii
+                        : [radii, radii, radii, radii];
+                    const [tl, tr, br, bl] = r.map((v) => Math.max(0, Math.min(v, Math.abs(w) / 2, Math.abs(h) / 2)));
+                    c.beginPath();
+                    c.moveTo(x + tl, y);
+                    c.lineTo(x + w - tr, y);
+                    c.quadraticCurveTo(x + w, y, x + w, y + tr);
+                    c.lineTo(x + w, y + h - br);
+                    c.quadraticCurveTo(x + w, y + h, x + w - br, y + h);
+                    c.lineTo(x + bl, y + h);
+                    c.quadraticCurveTo(x, y + h, x, y + h - bl);
+                    c.lineTo(x, y + tl);
+                    c.quadraticCurveTo(x, y, x + tl, y);
+                    c.closePath();
+                };
+
+                // Procedural Web Audio Engine for the 3D Cake Experience
+                let audioCtx = null;
+                let shimmerOsc1 = null;
+                let shimmerOsc2 = null;
+                let shimmerGain = null;
+                const activeTimeouts = new Set();
+
+                const scheduleTimeout = (fn, ms) => {
+                    const id = setTimeout(() => {
+                        activeTimeouts.delete(id);
+                        fn();
+                    }, ms);
+                    activeTimeouts.add(id);
+                    return id;
+                };
+
+                const initAudio = () => {
+                    try {
+                        if (!audioCtx) {
+                            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                            if (AudioCtx) audioCtx = new AudioCtx();
+                        }
+                        if (audioCtx && audioCtx.state === 'suspended') {
+                            audioCtx.resume().catch(() => {});
+                        }
+                    } catch (_) {}
+                };
+
+                const stopShimmer = () => {
+                    if (!audioCtx || !shimmerGain) return;
+                    try {
+                        const now = audioCtx.currentTime;
+                        shimmerGain.gain.setTargetAtTime(0.0001, now, 0.05);
+                        const o1 = shimmerOsc1;
+                        const o2 = shimmerOsc2;
+                        const g = shimmerGain;
+                        shimmerOsc1 = null;
+                        shimmerOsc2 = null;
+                        shimmerGain = null;
+                        scheduleTimeout(() => {
+                            try {
+                                if (o1) o1.stop();
+                                if (o2) o2.stop();
+                                if (g) g.disconnect();
+                            } catch (_) {}
+                        }, 180);
+                    } catch (_) {}
+                };
+
+                const updateShimmer = (active, progress) => {
+                    if (isMutedRef.current || !audioCtx || !active) {
+                        stopShimmer();
+                        return;
+                    }
+                    try {
+                        const now = audioCtx.currentTime;
+                        if (!shimmerOsc1) {
+                            shimmerGain = audioCtx.createGain();
+                            shimmerGain.gain.setValueAtTime(0.0001, now);
+                            shimmerGain.connect(audioCtx.destination);
+
+                            shimmerOsc1 = audioCtx.createOscillator();
+                            shimmerOsc2 = audioCtx.createOscillator();
+                            shimmerOsc1.type = 'sine';
+                            shimmerOsc2.type = 'triangle';
+
+                            shimmerOsc1.connect(shimmerGain);
+                            shimmerOsc2.connect(shimmerGain);
+                            shimmerOsc1.start(now);
+                            shimmerOsc2.start(now);
+                        }
+                        const baseFreq = lerp(260, 560, progress);
+                        shimmerOsc1.frequency.setTargetAtTime(baseFreq, now, 0.05);
+                        shimmerOsc2.frequency.setTargetAtTime(baseFreq * 1.5, now, 0.05);
+                        shimmerGain.gain.setTargetAtTime(lerp(0.015, 0.065, progress), now, 0.05);
+                    } catch (_) {}
+                };
+
+                const playCandleChime = (index) => {
+                    if (isMutedRef.current || !audioCtx) return;
+                    try {
+                        const now = audioCtx.currentTime;
+                        const notes = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66, 1318.51, 1567.98];
+                        const osc = audioCtx.createOscillator();
+                        const gain = audioCtx.createGain();
+                        osc.type = 'sine';
+                        osc.frequency.setValueAtTime(notes[index % notes.length], now);
+                        gain.gain.setValueAtTime(0.0001, now);
+                        gain.gain.exponentialRampToValueAtTime(0.06, now + 0.02);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.85);
+                        osc.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.9);
+                    } catch (_) {}
+                };
+
+                const playBlowOut = () => {
+                    stopShimmer();
+                    if (isMutedRef.current || !audioCtx) return;
+                    try {
+                        const now = audioCtx.currentTime;
+                        const bufferSize = Math.floor(audioCtx.sampleRate * 0.7);
+                        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+                        const noise = audioCtx.createBufferSource();
+                        noise.buffer = buffer;
+
+                        const filter = audioCtx.createBiquadFilter();
+                        filter.type = 'bandpass';
+                        filter.frequency.setValueAtTime(900, now);
+                        filter.frequency.exponentialRampToValueAtTime(220, now + 0.65);
+                        filter.Q.value = 1.4;
+
+                        const gain = audioCtx.createGain();
+                        gain.gain.setValueAtTime(0.001, now);
+                        gain.gain.linearRampToValueAtTime(0.14, now + 0.08);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.68);
+
+                        noise.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        noise.start(now);
+
+                        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+                            const osc = audioCtx.createOscillator();
+                            const cg = audioCtx.createGain();
+                            osc.type = 'sine';
+                            osc.frequency.setValueAtTime(freq, now + i * 0.03);
+                            cg.gain.setValueAtTime(0.0001, now + i * 0.03);
+                            cg.gain.exponentialRampToValueAtTime(0.04, now + i * 0.03 + 0.08);
+                            cg.gain.exponentialRampToValueAtTime(0.0001, now + 1.8);
+                            osc.connect(cg);
+                            cg.connect(audioCtx.destination);
+                            osc.start(now + i * 0.03);
+                            osc.stop(now + 1.9);
+                        });
+                    } catch (_) {}
+                };
+
+                const playFireworkPop = () => {
+                    if (isMutedRef.current || !audioCtx) return;
+                    try {
+                        const now = audioCtx.currentTime;
+                        const bufferSize = Math.floor(audioCtx.sampleRate * 0.25);
+                        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                        const data = buffer.getChannelData(0);
+                        for (let i = 0; i < bufferSize; i++) {
+                            data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.22));
+                        }
+                        const noise = audioCtx.createBufferSource();
+                        noise.buffer = buffer;
+
+                        const filter = audioCtx.createBiquadFilter();
+                        filter.type = 'lowpass';
+                        filter.frequency.setValueAtTime(rand(550, 950), now);
+
+                        const gain = audioCtx.createGain();
+                        gain.gain.setValueAtTime(rand(0.035, 0.07), now);
+                        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
+
+                        noise.connect(filter);
+                        filter.connect(gain);
+                        gain.connect(audioCtx.destination);
+                        noise.start(now);
+                    } catch (_) {}
+                };
+
+                // Viewport & Starfield
+                let viewW = window.innerWidth;
+                let viewH = window.innerHeight;
+                let dpr = Math.min(window.devicePixelRatio || 1, 2);
+                let stageScale = 1;
+                let stageOffsetX = 0;
+                let stageOffsetY = 0;
+                let stars = [];
+
+                const initStars = () => {
+                    const count = Math.floor(clamp((viewW * viewH) / 7000, 90, 220));
+                    stars = [];
+                    for (let i = 0; i < count; i++) {
+                        stars.push({
+                            x: Math.random() * viewW,
+                            y: Math.random() * viewH,
+                            r: rand(0.6, 2.0),
+                            baseAlpha: rand(0.2, 0.85),
+                            twinkleSpeed: rand(0.8, 2.8),
+                            phase: rand(0, Math.PI * 2),
+                            tint: Math.random() < 0.28 ? '#ffd16e' : Math.random() < 0.5 ? '#b0ceff' : '#f8edd9'
+                        });
+                    }
+                };
+
+                const resize = () => {
+                    viewW = window.innerWidth;
+                    viewH = window.innerHeight;
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    canvas.width = Math.floor(viewW * dpr);
+                    canvas.height = Math.floor(viewH * dpr);
+                    canvas.style.width = `${viewW}px`;
+                    canvas.style.height = `${viewH}px`;
+                    stageScale = Math.min(viewW / STAGE_W, viewH / STAGE_H);
+                    stageOffsetX = (viewW - STAGE_W * stageScale) * 0.5;
+                    stageOffsetY = (viewH - STAGE_H * stageScale) * 0.5;
+                    initStars();
+                };
+
+                // State
+                const createCandles = () => {
+                    const list = [];
+                    const total = 9;
+                    const rx = 86;
+                    const ry = 24;
+                    for (let i = 0; i < total; i++) {
+                        const angle = -Math.PI * 0.88 + (i / (total - 1)) * (Math.PI * 1.76);
+                        list.push({
+                            id: i,
+                            ox: Math.cos(angle) * rx,
+                            oy: Math.sin(angle) * ry,
+                            height: rand(56, 66),
+                            radius: 5.5,
+                            style: i % 2 === 0 ? 'gold' : 'navy',
+                            popDelay: i * 0.08,
+                            popProgress: 0,
+                            lightDelay: 0.95 + i * 0.16,
+                            lit: false,
+                            flameScale: 0,
+                            extinguished: false,
+                            seed: rand(0, 100)
+                        });
+                    }
+                    list.sort((a, b) => a.oy - b.oy);
+                    return list;
+                };
+
+                const state = {
+                    phase: PHASE.TITLE,
+                    phaseTime: 0,
+                    globalTime: 0,
+                    cakeYOffset: 420,
+                    titleAlpha: 1,
+                    candles: createCandles(),
+                    isHolding: false,
+                    wishProgress: 0,
+                    flashAlpha: 0,
+                    smoke: [],
+                    rockets: [],
+                    sparks: [],
+                    confetti: [],
+                    fireworkTimer: 0
+                };
+
+                const resetExperience = (startImmediately = false) => {
+                    stopShimmer();
+                    state.phase = startImmediately ? PHASE.CAKE_IN : PHASE.TITLE;
+                    state.phaseTime = 0;
+                    state.cakeYOffset = 420;
+                    state.titleAlpha = startImmediately ? 0 : 1;
+                    state.candles = createCandles();
+                    state.isHolding = false;
+                    state.wishProgress = 0;
+                    state.flashAlpha = 0;
+                    state.smoke = [];
+                    state.rockets = [];
+                    state.sparks = [];
+                    state.confetti = [];
+                    state.fireworkTimer = 0;
+                    setIsFinale(false);
+                };
+
+                resetFnRef.current = () => {
+                    initAudio();
+                    resetExperience(false);
+                };
+
+                const drawBackground = (time, warmth) => {
+                    const cx = viewW * 0.5;
+                    const cy = viewH * 0.48;
+                    const maxR = Math.hypot(viewW, viewH) * 0.65;
+                    const grad = ctx.createRadialGradient(cx, cy, 0, cx, cy, maxR);
+                    grad.addColorStop(0, PALETTE.bgCenter);
+                    grad.addColorStop(0.55, '#070e24');
+                    grad.addColorStop(1, PALETTE.bgEdge);
+                    ctx.fillStyle = grad;
+                    ctx.fillRect(0, 0, viewW, viewH);
+
+                    if (warmth > 0.005) {
+                        const glowX = stageOffsetX + STAGE_W * 0.5 * stageScale;
+                        const glowY = stageOffsetY + (CAKE_BASE_Y - 220) * stageScale;
+                        const glowR = 460 * stageScale * (1 + warmth * 0.25);
+                        const wGrad = ctx.createRadialGradient(glowX, glowY, 0, glowX, glowY, glowR);
+                        wGrad.addColorStop(0, `rgba(255, 195, 100, ${0.26 * warmth})`);
+                        wGrad.addColorStop(0.45, `rgba(214, 150, 72, ${0.1 * warmth})`);
+                        wGrad.addColorStop(1, 'rgba(214, 150, 72, 0)');
+                        ctx.fillStyle = wGrad;
+                        ctx.fillRect(0, 0, viewW, viewH);
+                    }
+
+                    for (let i = 0; i < stars.length; i++) {
+                        const s = stars[i];
+                        const tw = 0.55 + 0.45 * Math.sin(time * s.twinkleSpeed + s.phase);
+                        ctx.globalAlpha = s.baseAlpha * tw;
+                        ctx.fillStyle = s.tint;
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                };
+
+                const drawCylinder = (x, yTop, rx, ry, height, bodyStops, topColor) => {
+                    const bodyGrad = ctx.createLinearGradient(x - rx, yTop, x + rx, yTop);
+                    for (const [stop, color] of bodyStops) bodyGrad.addColorStop(stop, color);
+
+                    ctx.fillStyle = bodyGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(x - rx, yTop);
+                    ctx.lineTo(x - rx, yTop + height);
+                    ctx.ellipse(x, yTop + height, rx, ry, 0, Math.PI, 0, true);
+                    ctx.lineTo(x + rx, yTop);
+                    ctx.ellipse(x, yTop, rx, ry, 0, 0, Math.PI, false);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    const topGrad = ctx.createRadialGradient(
+                        x - rx * 0.35, yTop - ry * 0.25, rx * 0.05,
+                        x, yTop, rx * 1.15
+                    );
+                    topGrad.addColorStop(0, '#fffaf0');
+                    topGrad.addColorStop(0.55, topColor);
+                    topGrad.addColorStop(1, '#d8c5a3');
+
+                    ctx.fillStyle = topGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(x, yTop, rx, ry, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.strokeStyle = 'rgba(255, 250, 240, 0.55)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.ellipse(x, yTop, rx - 0.5, ry - 0.5, 0, Math.PI * 0.08, Math.PI * 0.92);
+                    ctx.stroke();
+                };
+
+                const drawFrostingBeads = (cx, cy, rx, ry, count, beadR) => {
+                    for (let i = 0; i <= count; i++) {
+                        const a = lerp(0.05, Math.PI - 0.05, i / count);
+                        const bx = cx + Math.cos(a) * rx;
+                        const by = cy + Math.sin(a) * ry;
+                        const lightFactor = 0.5 - 0.5 * Math.cos(a);
+                        const bGrad = ctx.createRadialGradient(bx - beadR * 0.3, by - beadR * 0.35, beadR * 0.1, bx, by, beadR);
+                        bGrad.addColorStop(0, '#fffdf7');
+                        bGrad.addColorStop(0.65, lightFactor > 0.4 ? '#f3e4c8' : '#dfc9a4');
+                        bGrad.addColorStop(1, '#b89f78');
+                        ctx.fillStyle = bGrad;
+                        ctx.beginPath();
+                        ctx.arc(bx, by, beadR, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                };
+
+                const drawCake = (cx, baseY, warmth) => {
+                    ctx.save();
+
+                    const shadowGrad = ctx.createRadialGradient(cx, baseY + 18, 20, cx, baseY + 18, 235);
+                    shadowGrad.addColorStop(0, 'rgba(0, 0, 0, 0.65)');
+                    shadowGrad.addColorStop(0.65, 'rgba(0, 0, 0, 0.28)');
+                    shadowGrad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+                    ctx.fillStyle = shadowGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, baseY + 18, 235, 52, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Golden Platter
+                    const platterRx = 215;
+                    const platterRy = 42;
+                    const platterH = 14;
+                    drawCylinder(
+                        cx,
+                        baseY - platterH,
+                        platterRx,
+                        platterRy,
+                        platterH,
+                        [[0, '#7d5a24'], [0.2, '#f5dea6'], [0.42, '#d6aa5c'], [0.7, '#a87d36'], [0.9, '#e6c895'], [1, '#5e4115']],
+                        '#e6c895'
+                    );
+
+                    const platterTopGrad = ctx.createLinearGradient(cx - platterRx, baseY - platterH, cx + platterRx, baseY - platterH);
+                    platterTopGrad.addColorStop(0, '#a67d37');
+                    platterTopGrad.addColorStop(0.25, '#fae7b8');
+                    platterTopGrad.addColorStop(0.5, '#d6aa5c');
+                    platterTopGrad.addColorStop(0.78, '#b5893e');
+                    platterTopGrad.addColorStop(1, '#7a5821');
+                    ctx.fillStyle = platterTopGrad;
+                    ctx.beginPath();
+                    ctx.ellipse(cx, baseY - platterH, platterRx - 3, platterRy - 2, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    ctx.fillStyle = 'rgba(20, 14, 6, 0.35)';
+                    ctx.beginPath();
+                    ctx.ellipse(cx, baseY - platterH - 1, 178, 35, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Bottom Tier
+                    const bRx = 168;
+                    const bRy = 34;
+                    const bH = 104;
+                    const bTopY = baseY - platterH - bH - 2;
+                    const ivoryStops = [[0, '#c8b392'], [0.16, '#fff8eb'], [0.36, '#f8edd9'], [0.68, '#dec9a8'], [0.9, '#bfa681'], [1, '#9e8562']];
+                    drawCylinder(cx, bTopY, bRx, bRy, bH, ivoryStops, '#f8edd9');
+
+                    // Deep Navy Ribbon
+                    const ribY = bTopY + bH - 36;
+                    const ribH = 26;
+                    const ribGrad = ctx.createLinearGradient(cx - bRx, ribY, cx + bRx, ribY);
+                    ribGrad.addColorStop(0, '#091229');
+                    ribGrad.addColorStop(0.22, '#223d7a');
+                    ribGrad.addColorStop(0.45, '#162b5c');
+                    ribGrad.addColorStop(0.8, '#0c1938');
+                    ribGrad.addColorStop(1, '#070f24');
+
+                    ctx.fillStyle = ribGrad;
+                    ctx.beginPath();
+                    ctx.moveTo(cx - bRx - 1, ribY);
+                    ctx.ellipse(cx, ribY, bRx + 1, bRy, 0, Math.PI, 0, true);
+                    ctx.lineTo(cx + bRx + 1, ribY + ribH);
+                    ctx.ellipse(cx, ribY + ribH, bRx + 1, bRy, 0, 0, Math.PI, false);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // Golden Pearl Studs
+                    for (let i = 0; i <= 15; i++) {
+                        const a = lerp(0.1, Math.PI - 0.1, i / 15);
+                        const sx = cx + Math.cos(a) * (bRx + 1);
+                        const sy = ribY + ribH * 0.5 + Math.sin(a) * bRy;
+                        const sg = ctx.createRadialGradient(sx - 1.2, sy - 1.2, 0.5, sx, sy, 3.6);
+                        sg.addColorStop(0, '#fff7dc');
+                        sg.addColorStop(0.55, '#ffd16e');
+                        sg.addColorStop(1, '#8c6323');
+                        ctx.fillStyle = sg;
+                        ctx.beginPath();
+                        ctx.arc(sx, sy, 3.4, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    drawFrostingBeads(cx, bTopY + 2, bRx - 2, bRy - 1, 24, 6.2);
+
+                    ctx.fillStyle = 'rgba(40, 28, 15, 0.22)';
+                    ctx.beginPath();
+                    ctx.ellipse(cx, bTopY - 1, 122, 26, 0, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // Top Tier
+                    const tRx = 116;
+                    const tRy = 25;
+                    const tH = 86;
+                    const tTopY = bTopY - tH;
+                    drawCylinder(cx, tTopY, tRx, tRy, tH, ivoryStops, '#f8edd9');
+
+                    drawFrostingBeads(cx, tTopY + tH - 1, tRx + 1, tRy + 1, 18, 5.2);
+                    drawFrostingBeads(cx, tTopY + 1, tRx - 2, tRy - 1, 18, 5.4);
+
+                    if (warmth > 0.01) {
+                        const topGlow = ctx.createRadialGradient(cx, tTopY, 5, cx, tTopY, tRx * 1.1);
+                        topGlow.addColorStop(0, `rgba(255, 215, 130, ${0.42 * warmth})`);
+                        topGlow.addColorStop(0.7, `rgba(255, 175, 80, ${0.16 * warmth})`);
+                        topGlow.addColorStop(1, 'rgba(255, 175, 80, 0)');
+                        ctx.fillStyle = topGlow;
+                        ctx.beginPath();
+                        ctx.ellipse(cx, tTopY, tRx, tRy, 0, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+
+                    // Candles
+                    for (let i = 0; i < state.candles.length; i++) {
+                        const c = state.candles[i];
+                        if (c.popProgress <= 0.001) continue;
+
+                        const x = cx + c.ox;
+                        const y = tTopY + c.oy;
+                        const h = c.height * c.popProgress;
+                        const r = c.radius;
+
+                        ctx.fillStyle = 'rgba(40, 26, 12, 0.25)';
+                        ctx.beginPath();
+                        ctx.ellipse(x, y + 1, r * 1.4, r * 0.55, 0, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.save();
+                        drawRoundRect(ctx, x - r, y - h, r * 2, h, [r * 0.4, r * 0.4, 2, 2]);
+                        ctx.clip();
+
+                        ctx.fillStyle = '#f8edd9';
+                        ctx.fillRect(x - r, y - h, r * 2, h);
+
+                        ctx.strokeStyle = c.style === 'gold' ? '#d6aa5c' : '#1b346e';
+                        ctx.lineWidth = 4.2;
+                        for (let sy = y - h - 14; sy < y + 14; sy += 11) {
+                            ctx.beginPath();
+                            ctx.moveTo(x - r - 3, sy);
+                            ctx.lineTo(x + r + 3, sy + 9);
+                            ctx.stroke();
+                        }
+
+                        const cShade = ctx.createLinearGradient(x - r, y, x + r, y);
+                        cShade.addColorStop(0, 'rgba(0, 0, 0, 0.16)');
+                        cShade.addColorStop(0.3, 'rgba(255, 255, 255, 0.28)');
+                        cShade.addColorStop(0.75, 'rgba(0, 0, 0, 0.08)');
+                        cShade.addColorStop(1, 'rgba(0, 0, 0, 0.38)');
+                        ctx.fillStyle = cShade;
+                        ctx.fillRect(x - r, y - h, r * 2, h);
+                        ctx.restore();
+
+                        const wickTopY = y - h - 6;
+                        ctx.strokeStyle = '#2a221c';
+                        ctx.lineWidth = 1.6;
+                        ctx.beginPath();
+                        ctx.moveTo(x, y - h);
+                        ctx.lineTo(x, wickTopY);
+                        ctx.stroke();
+
+                        if (c.lit && !c.extinguished && c.flameScale > 0.01) {
+                            const t = state.globalTime;
+                            const boost = 1 + state.wishProgress * 0.48;
+                            const sway = Math.sin(t * 7.5 + c.seed) * 2.2 + Math.sin(t * 14.2 + c.seed * 2) * 0.9;
+                            const flickerH = (20 + Math.sin(t * 11.3 + c.seed) * 2.4) * c.flameScale * boost;
+                            const flickerW = (7.2 + Math.cos(t * 9.1 + c.seed) * 0.8) * c.flameScale * boost;
+                            const fx = x;
+                            const fy = wickTopY;
+
+                            const haloR = 34 * c.flameScale * boost;
+                            const halo = ctx.createRadialGradient(fx + sway * 0.3, fy - flickerH * 0.4, 1, fx, fy - flickerH * 0.4, haloR);
+                            halo.addColorStop(0, 'rgba(255, 190, 80, 0.55)');
+                            halo.addColorStop(0.5, 'rgba(255, 140, 40, 0.18)');
+                            halo.addColorStop(1, 'rgba(255, 120, 20, 0)');
+                            ctx.fillStyle = halo;
+                            ctx.beginPath();
+                            ctx.arc(fx, fy - flickerH * 0.4, haloR, 0, Math.PI * 2);
+                            ctx.fill();
+
+                            ctx.fillStyle = 'rgba(255, 152, 48, 0.92)';
+                            ctx.beginPath();
+                            ctx.moveTo(fx, fy + 2);
+                            ctx.bezierCurveTo(fx - flickerW, fy - flickerH * 0.25, fx - flickerW * 0.65, fy - flickerH * 0.75, fx + sway, fy - flickerH);
+                            ctx.bezierCurveTo(fx + flickerW * 0.65, fy - flickerH * 0.75, fx + flickerW, fy - flickerH * 0.25, fx, fy + 2);
+                            ctx.fill();
+
+                            ctx.fillStyle = '#fff9d6';
+                            ctx.beginPath();
+                            ctx.moveTo(fx, fy);
+                            ctx.bezierCurveTo(fx - flickerW * 0.48, fy - flickerH * 0.2, fx - flickerW * 0.3, fy - flickerH * 0.55, fx + sway * 0.55, fy - flickerH * 0.68);
+                            ctx.bezierCurveTo(fx + flickerW * 0.3, fy - flickerH * 0.55, fx + flickerW * 0.48, fy - flickerH * 0.2, fx, fy);
+                            ctx.fill();
+                        }
+                    }
+
+                    ctx.restore();
+                };
+
+                const spawnSmokeFromCandles = (cx, cakeBaseY) => {
+                    const tTopY = cakeBaseY - 14 - 104 - 2 - 86;
+                    for (const c of state.candles) {
+                        const wx = cx + c.ox;
+                        const wy = tTopY + c.oy - c.height - 6;
+                        for (let k = 0; k < 10; k++) {
+                            state.smoke.push({
+                                x: wx + rand(-2, 2),
+                                y: wy - k * 2.5,
+                                vx: rand(-6, 6),
+                                vy: rand(-22, -38),
+                                r: rand(3, 6),
+                                alpha: rand(0.28, 0.48),
+                                age: -k * 0.09,
+                                life: rand(2.2, 3.4),
+                                phase: rand(0, Math.PI * 2)
+                            });
+                        }
+                    }
+                };
+
+                const updateAndDrawSmoke = (dt) => {
+                    for (let i = state.smoke.length - 1; i >= 0; i--) {
+                        const p = state.smoke[i];
+                        p.age += dt;
+                        if (p.age < 0) continue;
+                        if (p.age >= p.life) {
+                            state.smoke.splice(i, 1);
+                            continue;
+                        }
+                        const t = p.age / p.life;
+                        p.x += (p.vx + Math.sin(state.globalTime * 2.6 + p.phase) * 14) * dt;
+                        p.y += p.vy * dt;
+                        p.r += 9 * dt;
+                        const a = p.alpha * Math.sin(Math.min(t * 4, 1) * Math.PI * 0.5) * (1 - t);
+                        ctx.fillStyle = `rgba(235, 228, 220, ${a.toFixed(3)})`;
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                };
+
+                const launchFirework = () => {
+                    const x = rand(viewW * 0.14, viewW * 0.86);
+                    const targetY = rand(viewH * 0.12, viewH * 0.42);
+                    const startY = viewH * 0.88;
+                    state.rockets.push({
+                        x,
+                        y: startY,
+                        vx: rand(-25, 25),
+                        vy: -Math.sqrt(2 * 420 * (startY - targetY)),
+                        targetY,
+                        color: pick(PALETTE.sparks),
+                        trail: []
+                    });
+                };
+
+                const explodeFirework = (x, y, baseColor) => {
+                    playFireworkPop();
+                    const type = pick(['sphere', 'doubleRing', 'willow', 'starburst']);
+                    const secondColor = pick(PALETTE.sparks);
+
+                    if (type === 'doubleRing') {
+                        for (let i = 0; i < 42; i++) {
+                            const a = (i / 42) * Math.PI * 2 + rand(-0.04, 0.04);
+                            const spd = rand(140, 175);
+                            state.sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: baseColor, size: rand(2, 3.2), life: rand(1.1, 1.5), age: 0, drag: 0.96, gravity: 110, trail: [] });
+                        }
+                        for (let i = 0; i < 28; i++) {
+                            const a = (i / 28) * Math.PI * 2;
+                            const spd = rand(75, 98);
+                            state.sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: secondColor, size: rand(1.8, 2.8), life: rand(1.0, 1.4), age: 0, drag: 0.96, gravity: 100, trail: [] });
+                        }
+                    } else if (type === 'willow') {
+                        for (let i = 0; i < 56; i++) {
+                            const a = rand(0, Math.PI * 2);
+                            const spd = rand(40, 165);
+                            state.sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd - 20, color: '#ffd16e', size: rand(1.8, 2.8), life: rand(1.6, 2.3), age: 0, drag: 0.955, gravity: 155, trail: [] });
+                        }
+                    } else {
+                        const count = type === 'starburst' ? 68 : 52;
+                        for (let i = 0; i < count; i++) {
+                            const a = rand(0, Math.PI * 2);
+                            const spd = rand(50, 210);
+                            state.sparks.push({ x, y, vx: Math.cos(a) * spd, vy: Math.sin(a) * spd, color: Math.random() < 0.75 ? baseColor : secondColor, size: rand(1.6, 3.2), life: rand(1.0, 1.7), age: 0, drag: 0.955, gravity: 120, trail: [] });
+                        }
+                    }
+                };
+
+                const updateAndDrawFireworks = (dt) => {
+                    for (let i = state.rockets.length - 1; i >= 0; i--) {
+                        const r = state.rockets[i];
+                        r.trail.push({ x: r.x, y: r.y });
+                        if (r.trail.length > 8) r.trail.shift();
+                        r.x += r.vx * dt;
+                        r.y += r.vy * dt;
+                        r.vy += 420 * dt;
+
+                        for (let j = 0; j < r.trail.length; j++) {
+                            const tp = r.trail[j];
+                            ctx.fillStyle = `rgba(255, 225, 160, ${(j / r.trail.length) * 0.6})`;
+                            ctx.beginPath();
+                            ctx.arc(tp.x, tp.y, 1.8, 0, Math.PI * 2);
+                            ctx.fill();
+                        }
+
+                        if (r.vy >= -20 || r.y <= r.targetY) {
+                            explodeFirework(r.x, r.y, r.color);
+                            state.rockets.splice(i, 1);
+                        }
+                    }
+
+                    for (let i = state.sparks.length - 1; i >= 0; i--) {
+                        const s = state.sparks[i];
+                        s.age += dt;
+                        if (s.age >= s.life) {
+                            state.sparks.splice(i, 1);
+                            continue;
+                        }
+                        s.trail.push({ x: s.x, y: s.y });
+                        if (s.trail.length > 5) s.trail.shift();
+
+                        const dragFactor = Math.pow(s.drag, dt * 60);
+                        s.vx *= dragFactor;
+                        s.vy = s.vy * dragFactor + s.gravity * dt;
+                        s.x += s.vx * dt;
+                        s.y += s.vy * dt;
+
+                        const t = s.age / s.life;
+                        const alpha = clamp(1 - t * t, 0, 1);
+
+                        if (s.trail.length > 1) {
+                            ctx.strokeStyle = s.color;
+                            ctx.globalAlpha = alpha * 0.45;
+                            ctx.lineWidth = s.size * 0.7;
+                            ctx.beginPath();
+                            ctx.moveTo(s.trail[0].x, s.trail[0].y);
+                            for (let j = 1; j < s.trail.length; j++) ctx.lineTo(s.trail[j].x, s.trail[j].y);
+                            ctx.stroke();
+                        }
+
+                        ctx.globalAlpha = alpha;
+                        ctx.fillStyle = s.color;
+                        ctx.beginPath();
+                        ctx.arc(s.x, s.y, s.size * (1 - t * 0.4), 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.globalAlpha = 1;
+                };
+
+                const spawnConfetti = (count = 1) => {
+                    const colors = ['#ffd16e', '#d6aa5c', '#e6c895', '#f8edd9', '#f5dea6'];
+                    for (let i = 0; i < count; i++) {
+                        state.confetti.push({
+                            x: rand(0, viewW),
+                            y: rand(-30, -10),
+                            vx: rand(-22, 22),
+                            vy: rand(48, 105),
+                            w: rand(6, 12),
+                            h: rand(4, 8),
+                            color: pick(colors),
+                            rot: rand(0, Math.PI * 2),
+                            rotSpeed: rand(-3.5, 3.5),
+                            tilt: rand(0, Math.PI * 2),
+                            tiltSpeed: rand(2.5, 6.5),
+                            swayPhase: rand(0, Math.PI * 2)
+                        });
+                    }
+                };
+
+                const updateAndDrawConfetti = (dt) => {
+                    for (let i = state.confetti.length - 1; i >= 0; i--) {
+                        const c = state.confetti[i];
+                        c.x += (c.vx + Math.sin(state.globalTime * 2 + c.swayPhase) * 24) * dt;
+                        c.y += c.vy * dt;
+                        c.rot += c.rotSpeed * dt;
+                        c.tilt += c.tiltSpeed * dt;
+                        if (c.y > viewH + 25) {
+                            state.confetti.splice(i, 1);
+                            continue;
+                        }
+                        ctx.save();
+                        ctx.translate(c.x, c.y);
+                        ctx.rotate(c.rot);
+                        ctx.scale(1, Math.cos(c.tilt));
+                        ctx.fillStyle = c.color;
+                        ctx.globalAlpha = 0.88;
+                        ctx.fillRect(-c.w * 0.5, -c.h * 0.5, c.w, c.h);
+                        ctx.restore();
+                    }
+                    ctx.globalAlpha = 1;
+                };
+
+                const makeGoldGradient = (x, y, h) => {
+                    const g = ctx.createLinearGradient(x, y - h * 0.6, x, y + h * 0.4);
+                    g.addColorStop(0, '#fff4cf');
+                    g.addColorStop(0.38, '#ffd16e');
+                    g.addColorStop(0.68, '#d6aa5c');
+                    g.addColorStop(1, '#a87d36');
+                    return g;
+                };
+
+                const drawSpacedText = (text, x, y, spacing, maxWidth = 740) => {
+                    const chars = text.split('');
+                    let totalW = 0;
+                    const widths = chars.map((ch) => {
+                        const w = ctx.measureText(ch).width;
+                        totalW += w;
+                        return w;
+                    });
+                    totalW += spacing * (chars.length - 1);
+
+                    ctx.save();
+                    if (totalW > maxWidth) {
+                        const scale = maxWidth / totalW;
+                        ctx.translate(x, y);
+                        ctx.scale(scale, scale);
+                        let curX = -totalW * 0.5;
+                        ctx.textAlign = 'left';
+                        for (let i = 0; i < chars.length; i++) {
+                            ctx.fillText(chars[i], curX, 0);
+                            curX += widths[i] + spacing;
+                        }
+                    } else {
+                        let curX = x - totalW * 0.5;
+                        ctx.textAlign = 'left';
+                        for (let i = 0; i < chars.length; i++) {
+                            ctx.fillText(chars[i], curX, y);
+                            curX += widths[i] + spacing;
+                        }
+                    }
+                    ctx.restore();
+                };
+
+                const drawTitleScreen = (alpha) => {
+                    if (alpha <= 0.005) return;
+                    ctx.save();
+                    ctx.globalAlpha = alpha;
+                    ctx.textBaseline = 'middle';
+
+                    ctx.font = '700 66px "Playfair Display", "Cormorant Garamond", Georgia, serif';
+                    ctx.fillStyle = makeGoldGradient(400, 435, 70);
+                    ctx.shadowColor = 'rgba(255, 209, 110, 0.35)';
+                    ctx.shadowBlur = 22;
+                    drawSpacedText('MAKE A WISH', 400, 435, 11);
+
+                    ctx.shadowBlur = 0;
+                    ctx.textAlign = 'center';
+                    ctx.font = 'italic 400 28px "Cormorant Garamond", Georgia, serif';
+                    ctx.fillStyle = PALETTE.ivory;
+                    ctx.fillText('an interactive birthday surprise', 400, 498);
+
+                    const pulse = 0.45 + 0.55 * (0.5 + 0.5 * Math.sin(state.globalTime * 2.8));
+                    ctx.globalAlpha = alpha * pulse;
+                    ctx.font = 'italic 400 23px "Cormorant Garamond", Georgia, serif';
+                    ctx.fillStyle = PALETTE.champagne;
+                    ctx.fillText('Tap anywhere or press ENTER to begin', 400, 610);
+                    ctx.restore();
+                };
+
+                const drawProgressBar = (progress) => {
+                    const barW = 320;
+                    const barH = 6;
+                    const bx = 400 - barW * 0.5;
+                    const by = 810;
+
+                    ctx.save();
+                    ctx.fillStyle = 'rgba(230, 200, 149, 0.2)';
+                    drawRoundRect(ctx, bx, by, barW, barH, 3);
+                    ctx.fill();
+
+                    const fillW = Math.max(0, barW * progress);
+                    if (fillW > 0.5) {
+                        const grad = ctx.createLinearGradient(bx, by, bx + barW, by);
+                        grad.addColorStop(0, '#d6aa5c');
+                        grad.addColorStop(0.6, '#ffd16e');
+                        grad.addColorStop(1, '#fff6d6');
+                        ctx.fillStyle = grad;
+                        drawRoundRect(ctx, bx, by, fillW, barH, 3);
+                        ctx.fill();
+
+                        const ox = bx + fillW;
+                        const oy = by + barH * 0.5;
+                        const orbGlow = ctx.createRadialGradient(ox, oy, 1, ox, oy, 18);
+                        orbGlow.addColorStop(0, 'rgba(255, 248, 215, 0.95)');
+                        orbGlow.addColorStop(0.4, 'rgba(255, 209, 110, 0.55)');
+                        orbGlow.addColorStop(1, 'rgba(255, 209, 110, 0)');
+                        ctx.fillStyle = orbGlow;
+                        ctx.beginPath();
+                        ctx.arc(ox, oy, 18, 0, Math.PI * 2);
+                        ctx.fill();
+
+                        ctx.fillStyle = '#fffdf2';
+                        ctx.beginPath();
+                        ctx.arc(ox, oy, 5, 0, Math.PI * 2);
+                        ctx.fill();
+                    }
+                    ctx.restore();
+                };
+
+                const computeWarmth = () => {
+                    let litCount = 0;
+                    for (const c of state.candles) {
+                        if (c.lit && !c.extinguished) litCount += c.flameScale;
+                    }
+                    return (litCount / 9) * (1 + state.wishProgress * 1.15);
+                };
+
+                const update = (dt) => {
+                    state.globalTime += dt;
+                    state.phaseTime += dt;
+
+                    if (state.flashAlpha > 0) {
+                        state.flashAlpha = Math.max(0, state.flashAlpha - dt * 1.35);
+                    }
+
+                    switch (state.phase) {
+                        case PHASE.TITLE:
+                            state.titleAlpha = Math.min(1, state.titleAlpha + dt * 1.4);
+                            break;
+
+                        case PHASE.CAKE_IN: {
+                            state.titleAlpha = Math.max(0, 1 - state.phaseTime * 2.2);
+                            const t = clamp((state.phaseTime - 0.15) / 1.5);
+                            state.cakeYOffset = lerp(420, 0, easeOutCubic(t));
+                            if (state.phaseTime >= 2.4) {
+                                state.phase = PHASE.CANDLES;
+                                state.phaseTime = 0;
+                            }
+                            break;
+                        }
+
+                        case PHASE.CANDLES: {
+                            let allLit = true;
+                            for (let i = 0; i < state.candles.length; i++) {
+                                const c = state.candles[i];
+                                const pt = clamp((state.phaseTime - c.popDelay) / 0.55);
+                                c.popProgress = pt > 0 ? easeOutBack(pt, 1.55) : 0;
+
+                                if (!c.lit && state.phaseTime >= c.lightDelay) {
+                                    c.lit = true;
+                                    playCandleChime(c.id);
+                                }
+                                if (c.lit) {
+                                    c.flameScale = Math.min(1, c.flameScale + dt * 4.5);
+                                } else {
+                                    allLit = false;
+                                }
+                            }
+                            if (allLit && state.phaseTime >= 2.85) {
+                                state.phase = PHASE.PROMPT;
+                                state.phaseTime = 0;
+                            }
+                            break;
+                        }
+
+                        case PHASE.PROMPT:
+                            if (state.phaseTime >= 3.2) {
+                                state.phase = PHASE.WAIT_WISH;
+                                state.phaseTime = 0;
+                            }
+                            break;
+
+                        case PHASE.WAIT_WISH:
+                            if (state.isHolding) {
+                                state.wishProgress = clamp(state.wishProgress + dt / 2.4);
+                                updateShimmer(true, state.wishProgress);
+                                if (state.wishProgress >= 1) {
+                                    state.isHolding = false;
+                                    state.flashAlpha = 1;
+                                    for (const c of state.candles) {
+                                        c.extinguished = true;
+                                        c.lit = false;
+                                    }
+                                    playBlowOut();
+                                    spawnSmokeFromCandles(400, CAKE_BASE_Y);
+                                    state.phase = PHASE.WISH_MADE;
+                                    state.phaseTime = 0;
+                                }
+                            } else {
+                                if (state.wishProgress > 0) {
+                                    state.wishProgress = Math.max(0, state.wishProgress - dt * 1.4);
+                                }
+                                updateShimmer(false, 0);
+                            }
+                            break;
+
+                        case PHASE.WISH_MADE:
+                            if (state.phaseTime >= 2.5) {
+                                state.phase = PHASE.FINALE;
+                                state.phaseTime = 0;
+                                setIsFinale(true);
+                                launchFirework();
+                                scheduleTimeout(() => {
+                                    if (state.phase === PHASE.FINALE) launchFirework();
+                                }, 350);
+                                spawnConfetti(35);
+                            }
+                            break;
+
+                        case PHASE.FINALE:
+                            state.fireworkTimer -= dt;
+                            if (state.fireworkTimer <= 0) {
+                                launchFirework();
+                                state.fireworkTimer = rand(0.65, 1.35);
+                            }
+                            if (Math.random() < dt * 26 && state.confetti.length < 180) {
+                                spawnConfetti(1);
+                            }
+                            break;
+                    }
+                };
+
+                const render = (dt) => {
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    const warmth = computeWarmth();
+
+                    drawBackground(state.globalTime, warmth);
+                    updateAndDrawFireworks(dt);
+
+                    ctx.save();
+                    ctx.translate(stageOffsetX, stageOffsetY);
+                    ctx.scale(stageScale, stageScale);
+
+                    if (state.titleAlpha > 0.005) {
+                        drawTitleScreen(state.titleAlpha);
+                    }
+
+                    if (state.phase !== PHASE.TITLE) {
+                        drawCake(400, CAKE_BASE_Y + state.cakeYOffset, warmth);
+                    }
+
+                    updateAndDrawSmoke(dt);
+
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+
+                    if (state.phase === PHASE.CAKE_IN || state.phase === PHASE.CANDLES) {
+                        let a = 1;
+                        if (state.phase === PHASE.CAKE_IN) a = smoothstep((state.phaseTime - 0.8) / 0.9);
+                        else if (state.phase === PHASE.CANDLES && state.phaseTime > 2.2) a = 1 - smoothstep((state.phaseTime - 2.2) / 0.6);
+                        if (a > 0.01) {
+                            ctx.globalAlpha = a;
+                            ctx.font = 'italic 400 32px "Cormorant Garamond", Georgia, serif';
+                            ctx.fillStyle = PALETTE.ivory;
+                            ctx.fillText('Someone special is celebrating today...', 400, 175);
+                            ctx.globalAlpha = 1;
+                        }
+                    }
+
+                    if (state.phase === PHASE.PROMPT) {
+                        const fadeIn1 = smoothstep(state.phaseTime / 0.7);
+                        const fadeIn2 = smoothstep((state.phaseTime - 0.75) / 0.7);
+                        const fadeOut = state.phaseTime > 2.55 ? 1 - smoothstep((state.phaseTime - 2.55) / 0.65) : 1;
+
+                        ctx.fillStyle = PALETTE.ivory;
+                        ctx.font = 'italic 400 32px "Cormorant Garamond", Georgia, serif';
+                        ctx.globalAlpha = fadeIn1 * fadeOut;
+                        ctx.fillText('Before we celebrate...', 400, 155);
+
+                        ctx.globalAlpha = fadeIn2 * fadeOut;
+                        ctx.font = 'italic 400 34px "Cormorant Garamond", Georgia, serif';
+                        ctx.fillStyle = PALETTE.champagne;
+                        ctx.fillText('Close your eyes and make a wish.', 400, 205);
+                        ctx.globalAlpha = 1;
+                    }
+
+                    if (state.phase === PHASE.WAIT_WISH) {
+                        const fadeIn = smoothstep(state.phaseTime / 0.6);
+                        ctx.globalAlpha = fadeIn;
+                        ctx.font = 'italic 400 26px "Cormorant Garamond", Georgia, serif';
+                        ctx.fillStyle = state.isHolding ? '#ffd16e' : PALETTE.ivory;
+                        const label = state.isHolding
+                            ? 'Keep holding...'
+                            : 'Press & hold anywhere (or SPACE) to blow the candles.';
+                        ctx.fillText(label, 400, 765);
+
+                        if (state.isHolding || state.wishProgress > 0.005) {
+                            drawProgressBar(state.wishProgress);
+                        }
+                        ctx.globalAlpha = 1;
+                    }
+
+                    if (state.phase === PHASE.WISH_MADE) {
+                        const fadeIn = smoothstep((state.phaseTime - 0.2) / 0.75);
+                        const fadeOut = state.phaseTime > 1.9 ? 1 - smoothstep((state.phaseTime - 1.9) / 0.6) : 1;
+                        const a = fadeIn * fadeOut;
+                        if (a > 0.01) {
+                            ctx.save();
+                            ctx.globalAlpha = a;
+                            ctx.font = '700 58px "Playfair Display", "Cormorant Garamond", Georgia, serif';
+                            ctx.fillStyle = makeGoldGradient(400, 165, 60);
+                            ctx.shadowColor = 'rgba(255, 209, 110, 0.38)';
+                            ctx.shadowBlur = 18;
+                            drawSpacedText('WISH MADE.', 400, 165, 9);
+
+                            ctx.shadowBlur = 0;
+                            ctx.textAlign = 'center';
+                            ctx.font = 'italic 400 28px "Cormorant Garamond", Georgia, serif';
+                            ctx.fillStyle = PALETTE.ivory;
+                            ctx.fillText('Now let the beautiful things begin.', 400, 222);
+                            ctx.restore();
+                        }
+                    }
+
+                    if (state.phase === PHASE.FINALE) {
+                        const fadeIn = smoothstep(state.phaseTime / 0.9);
+                        ctx.save();
+                        ctx.globalAlpha = fadeIn;
+
+                        ctx.font = '700 50px "Playfair Display", "Cormorant Garamond", Georgia, serif';
+                        ctx.fillStyle = makeGoldGradient(400, 718, 56);
+                        ctx.shadowColor = 'rgba(255, 209, 110, 0.42)';
+                        ctx.shadowBlur = 20;
+                        drawSpacedText('HAPPY', 400, 718, 12);
+
+                        ctx.font = '700 54px "Playfair Display", "Cormorant Garamond", Georgia, serif';
+                        ctx.fillStyle = makeGoldGradient(400, 778, 60);
+                        drawSpacedText('BIRTHDAY TANIYA!', 400, 778, 7, 740);
+
+                        ctx.shadowBlur = 0;
+                        ctx.textAlign = 'center';
+                        ctx.font = 'italic 400 23px "Cormorant Garamond", Georgia, serif';
+                        ctx.fillStyle = PALETTE.ivory;
+                        ctx.fillText('May every little wish find its way to you.', 400, 828);
+                        ctx.restore();
+                    }
+
+                    ctx.restore();
+
+                    updateAndDrawConfetti(dt);
+
+                    if (state.flashAlpha > 0.005) {
+                        ctx.fillStyle = `rgba(255, 246, 222, ${(state.flashAlpha * 0.88).toFixed(3)})`;
+                        ctx.fillRect(0, 0, viewW, viewH);
+                    }
+                };
+
+                const startExperience = () => {
+                    initAudio();
+                    if (state.phase === PHASE.TITLE) {
+                        state.phase = PHASE.CAKE_IN;
+                        state.phaseTime = 0;
+                    }
+                };
+
+                const toggleFullscreen = () => {
+                    if (!document.fullscreenElement) {
+                        document.documentElement.requestFullscreen?.().catch(() => {});
+                    } else {
+                        document.exitFullscreen?.().catch(() => {});
+                    }
+                };
+
+                const onKeyDown = (e) => {
+                    if (e.code === 'Enter') {
+                        e.preventDefault();
+                        startExperience();
+                    } else if (e.code === 'Space') {
+                        e.preventDefault();
+                        initAudio();
+                        if (state.phase === PHASE.WAIT_WISH) state.isHolding = true;
+                    } else if (e.key === 'r' || e.key === 'R') {
+                        initAudio();
+                        resetExperience(false);
+                    } else if (e.key === 'f' || e.key === 'F') {
+                        toggleFullscreen();
+                    } else if (e.code === 'Escape' && document.fullscreenElement) {
+                        document.exitFullscreen?.().catch(() => {});
+                    }
+                };
+
+                const onKeyUp = (e) => {
+                    if (e.code === 'Space') state.isHolding = false;
+                };
+
+                const onPointerDown = () => {
+                    initAudio();
+                    if (state.phase === PHASE.TITLE) {
+                        startExperience();
+                    } else if (state.phase === PHASE.WAIT_WISH) {
+                        state.isHolding = true;
+                    }
+                };
+
+                const releasePointer = () => {
+                    state.isHolding = false;
+                };
+
+                const preventContext = (e) => e.preventDefault();
+
+                window.addEventListener('keydown', onKeyDown);
+                window.addEventListener('keyup', onKeyUp);
+                canvas.addEventListener('pointerdown', onPointerDown);
+                canvas.addEventListener('contextmenu', preventContext);
+                window.addEventListener('pointerup', releasePointer);
+                window.addEventListener('pointercancel', releasePointer);
+                window.addEventListener('blur', releasePointer);
+                window.addEventListener('resize', resize);
+
+                resize();
+                resetExperience(false);
+
+                let rafId = 0;
+                let lastTime = performance.now();
+                const loop = (now) => {
+                    const dt = Math.min((now - lastTime) / 1000, 0.05);
+                    lastTime = now;
+                    update(dt);
+                    render(dt);
+                    rafId = requestAnimationFrame(loop);
+                };
+                rafId = requestAnimationFrame(loop);
+
+                return () => {
+                    cancelAnimationFrame(rafId);
+                    stopShimmer();
+                    activeTimeouts.forEach((id) => clearTimeout(id));
+                    activeTimeouts.clear();
+                    window.removeEventListener('keydown', onKeyDown);
+                    window.removeEventListener('keyup', onKeyUp);
+                    canvas.removeEventListener('pointerdown', onPointerDown);
+                    canvas.removeEventListener('contextmenu', preventContext);
+                    window.removeEventListener('pointerup', releasePointer);
+                    window.removeEventListener('pointercancel', releasePointer);
+                    window.removeEventListener('blur', releasePointer);
+                    window.removeEventListener('resize', resize);
+                    if (audioCtx && audioCtx.state !== 'closed') {
+                        audioCtx.close().catch(() => {});
+                    }
+                };
+            }, []);
+
+            const handleFullscreenClick = (e) => {
+                e.stopPropagation();
+                if (!document.fullscreenElement) {
+                    document.documentElement.requestFullscreen?.().catch(() => {});
+                } else {
+                    document.exitFullscreen?.().catch(() => {});
+                }
+            };
+
+            return (
+                <div className="fixed inset-0 z-30 bg-[#040712] select-none overflow-hidden">
+                    <canvas
+                        ref={canvasRef}
+                        aria-label="Make a Wish Interactive Birthday Cake"
+                        className="block w-screen h-screen cursor-pointer touch-none"
+                    />
+
+                    {/* Finale Bridge Button -> Personal Card, Wishes & Voice Notes */}
+                    {isFinale && (
+                        <div className="fixed bottom-16 left-1/2 -translate-x-1/2 z-40 animate-fade-zoom">
+                            <button
+                                onClick={(e) => {
+                                    e.stopPropagation();
+                                    onContinueToWishes();
+                                }}
+                                className="px-8 py-3.5 rounded-full bg-gradient-to-r from-amber-300 via-yellow-400 to-pink-400 hover:brightness-110 text-slate-950 font-black text-base sm:text-lg tracking-wide shadow-[0_0_32px_rgba(255,209,110,0.55)] active:scale-95 transition-all flex items-center gap-2.5 whitespace-nowrap"
+                            >
+                                <Icon name="sparkles" size={20} />
+                                Open Card &amp; Wishes ✨
+                            </button>
+                        </div>
+                    )}
+
+                    {/* Subtle Footer Control Bar */}
+                    <div className="wish-footer-bar fixed bottom-3 left-1/2 -translate-x-1/2 z-40">
+                        <button
+                            className="wish-footer-btn"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                resetFnRef.current?.();
+                            }}
+                            title="Restart (R)"
+                        >
+                            <span className="font-bold text-[#f8edd9]">R</span> restart
+                        </button>
+                        <span className="w-px h-3 bg-[#e6c895]/20" />
+                        <button
+                            className="wish-footer-btn"
+                            onClick={handleFullscreenClick}
+                            title="Toggle Fullscreen (F)"
+                        >
+                            <span className="font-bold text-[#f8edd9]">F</span> fullscreen
+                        </button>
+                        <span className="w-px h-3 bg-[#e6c895]/20 hide-mobile" />
+                        <span className="hide-mobile opacity-75">
+                            <span className="font-bold text-[#f8edd9]">ESC</span> exit
+                        </span>
+                        <span className="w-px h-3 bg-[#e6c895]/20" />
+                        <button
+                            className="wish-footer-btn"
+                            onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleMute();
+                            }}
+                            title="Toggle Sound"
+                        >
+                            Sound: {isMuted ? 'OFF' : 'ON'}
+                        </button>
+                    </div>
+                </div>
+            );
+        });
+
+        // =========================================================================
+        // 6. WISHES & VOICE NOTES DATA
+        // =========================================================================
+        const WISHES_DATA = [
+            {
+                id: 'wish-1',
+                title: "Endless Joy",
+                text: "I wish you a year filled with endless joy, laughter, and a lifetime of bright smiles! ✨",
+                delay: "0s",
+                icon: "sun"
+            },
+            {
+                id: 'wish-2',
+                title: "Beautiful Dreams",
+                text: "May all your beautiful dreams and highest aspirations come true this year and beyond. 🌟",
+                delay: "0.15s",
+                icon: "star"
+            },
+            {
+                id: 'wish-3',
+                title: "Love & Health",
+                text: "Wishing you abundant health, wealth, and all the love the world has to offer. 💖",
+                delay: "0.3s",
+                icon: "heart"
+            },
+            {
+                id: 'wish-4',
+                title: "Special Days",
+                text: "May every single day of your life be as wonderfully special as you are to me. 🎂",
+                delay: "0.45s",
+                icon: "gift"
+            }
+        ];
+
+        // Place voice1.mp3, voice2.mp3, voice3.mp3, voice4.mp3 in the same GitHub folder as index.html
+        const TAN_LAND_URL = "./tan-land.html"; // Replace with your Tan-land URL or GitHub file path
+
+        const VOICE_NOTES_DATA = [
+            {
+                id: 'voice-1',
+                title: "Birthday Note #1",
+                subtitle: "A little wish straight from the heart",
+                audioSrc: "./voice1.mp3",
+                fileName: "voice1.mp3",
+                delay: "0s"
+            },
+            {
+                id: 'voice-2',
+                title: "Birthday Note #2",
+                subtitle: "Something special I wanted to tell you",
+                audioSrc: "./voice2.mp3",
+                fileName: "voice2.mp3",
+                delay: "0.15s"
+            },
+            {
+                id: 'voice-3',
+                title: "Birthday Note #3",
+                subtitle: "My favorite memory with you",
+                audioSrc: "./voice3.mp3",
+                fileName: "voice3.mp3",
+                delay: "0.3s"
+            },
+            {
+                id: 'voice-4',
+                title: "Birthday Note #4",
+                subtitle: "One last surprise for your special day",
+                audioSrc: "./voice4.mp3",
+                fileName: "voice4.mp3",
+                delay: "0.45s"
+            }
+        ];
+
+        const formatAudioTime = (seconds) => {
+            if (!seconds || !isFinite(seconds)) return "0:00";
+            const mins = Math.floor(seconds / 60);
+            const secs = Math.floor(seconds % 60);
+            return `${mins}:${secs < 10 ? "0" : ""}${secs}`;
+        };
+
+        // =========================================================================
+        // 7. STANDALONE VOICE NOTE CARD COMPONENT
+        // =========================================================================
+        const VoiceNoteCard = React.memo(({ note, isActive, isMuted, onToggleActive, onStop, onUnmute }) => {
+            const audioRef = useRef(null);
+            const [isPlaying, setIsPlaying] = useState(false);
+            const [currentTime, setCurrentTime] = useState(0);
+            const [duration, setDuration] = useState(0);
+            const [hasError, setHasError] = useState(false);
+
+            useEffect(() => {
+                const audio = audioRef.current;
+                if (!audio) return;
+                audio.muted = isMuted;
+            }, [isMuted]);
+
+            useEffect(() => {
+                const audio = audioRef.current;
+                if (!audio) return;
+                if (!isActive && isPlaying) {
+                    audio.pause();
+                    setIsPlaying(false);
+                }
+            }, [isActive, isPlaying]);
+
+            const handleTogglePlay = async () => {
+                const audio = audioRef.current;
+                if (!audio) return;
+
+                if (isPlaying) {
+                    audio.pause();
+                    setIsPlaying(false);
+                    onStop();
+                } else {
+                    setHasError(false);
+                    onToggleActive(note.id);
+                    try {
+                        await audio.play();
+                        setIsPlaying(true);
+                    } catch (_) {
+                        setHasError(true);
+                        setIsPlaying(false);
+                        onStop();
+                    }
+                }
+            };
+
+            const handleSeek = (e) => {
+                const audio = audioRef.current;
+                if (!audio || !duration) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+                audio.currentTime = ratio * duration;
+                setCurrentTime(audio.currentTime);
+            };
+
+            const progressPercent = duration > 0 ? Math.min(100, (currentTime / duration) * 100) : 0;
+
+            return (
+                <div
+                    className="animate-slide-up h-full"
+                    style={{ animationDelay: note.delay }}
+                >
+                    <div
+                        className={`glass-card p-6 sm:p-7 rounded-3xl h-full flex flex-col justify-between transition-all duration-300 relative overflow-hidden border ${
+                            isPlaying
+                                ? 'border-pink-400/70 shadow-[0_0_32px_rgba(236,72,153,0.28)]'
+                                : 'border-indigo-400/25 hover:border-pink-400/40 hover:-translate-y-1'
+                        }`}
+                    >
+                        <audio
+                            ref={audioRef}
+                            src={note.audioSrc}
+                            preload="metadata"
+                            onLoadedMetadata={(e) => {
+                                setDuration(e.currentTarget.duration || 0);
+                                setHasError(false);
+                            }}
+                            onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime || 0)}
+                            onEnded={() => {
+                                setIsPlaying(false);
+                                setCurrentTime(0);
+                                onStop();
+                            }}
+                            onError={() => {
+                                setHasError(true);
+                                setIsPlaying(false);
+                            }}
+                        />
+
+                        {/* Header */}
+                        <div className="flex items-start justify-between gap-3 mb-5">
+                            <div className="flex items-center gap-3 text-left">
+                                <div
+                                    className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 transition-colors ${
+                                        isPlaying
+                                            ? 'bg-pink-500 text-white shadow-[0_0_16px_rgba(236,72,153,0.5)]'
+                                            : 'bg-indigo-500/20 text-indigo-300'
+                                    }`}
+                                >
+                                    <Icon name="mic" size={22} />
+                                </div>
+                                <div>
+                                    <h4 className="text-lg font-black text-white leading-tight">{note.title}</h4>
+                                    <p className="text-xs text-indigo-200/75 mt-0.5">{note.subtitle}</p>
+                                </div>
+                            </div>
+                            <span className="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-white/10 text-pink-200 shrink-0">
+                                {note.fileName}
+                            </span>
+                        </div>
+
+                        {/* Player Controls */}
+                        <div className="bg-black/30 rounded-2xl p-4 border border-white/10">
+                            <div className="flex items-center gap-3.5">
+                                <button
+                                    onClick={handleTogglePlay}
+                                    aria-label={isPlaying ? `Pause ${note.title}` : `Play ${note.title}`}
+                                    className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 transition-all active:scale-90 shadow-lg ${
+                                        isPlaying
+                                            ? 'bg-pink-500 text-white shadow-[0_0_18px_rgba(236,72,153,0.65)]'
+                                            : 'bg-gradient-to-tr from-indigo-500 to-pink-500 text-white hover:brightness-110'
+                                    }`}
+                                >
+                                    <Icon name={isPlaying ? "pause" : "play"} size={18} fill="currentColor" />
+                                </button>
+
+                                <div className="flex-1 min-w-0">
+                                    {/* Animated Soundwave Bars */}
+                                    <div className="flex items-center gap-1 h-7 mb-2 px-0.5">
+                                        {[45, 75, 55, 95, 65, 85, 40, 80, 100, 60, 90, 50, 75, 65, 85, 45].map((h, i) => (
+                                            <span
+                                                key={i}
+                                                className={`flex-1 rounded-full transition-all duration-300 ${
+                                                    isPlaying ? 'bg-pink-400 wave-bar' : 'bg-white/25'
+                                                }`}
+                                                style={{
+                                                    height: `${h}%`,
+                                                    animationDelay: `${i * 0.06}s`
+                                                }}
+                                            />
+                                        ))}
+                                    </div>
+
+                                    {/* Interactive Progress Bar */}
+                                    <div
+                                        onClick={handleSeek}
+                                        role="slider"
+                                        aria-label="Seek voice note"
+                                        aria-valuemin={0}
+                                        aria-valuemax={Math.floor(duration)}
+                                        aria-valuenow={Math.floor(currentTime)}
+                                        className="w-full h-2 bg-white/15 rounded-full overflow-hidden cursor-pointer"
+                                    >
+                                        <div
+                                            className="h-full bg-gradient-to-r from-indigo-400 via-pink-400 to-rose-400 rounded-full transition-all duration-150"
+                                            style={{ width: `${progressPercent}%` }}
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Status & Time */}
+                            <div className="flex justify-between items-center text-[11px] font-semibold text-white/60 mt-2.5 px-1 gap-2">
+                                <span>{formatAudioTime(currentTime)}</span>
+                                {hasError ? (
+                                    <span className="text-amber-300 text-right">Upload {note.fileName} to GitHub</span>
+                                ) : isPlaying && isMuted ? (
+                                    <button
+                                        onClick={onUnmute}
+                                        className="text-amber-300 underline hover:text-amber-200 text-right"
+                                    >
+                                        Muted — tap to unmute
+                                    </button>
+                                ) : (
+                                    <span className="text-indigo-200/80 text-right">
+                                        {duration > 0 ? formatAudioTime(duration) : "Tap Play to Listen"}
+                                    </span>
+                                )}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        });
+
+        // =========================================================================
+        // 8. MAIN APPLICATION COMPONENT
+        // =========================================================================
+        const generateBalloons = () =>
+            Array.from({ length: 24 }, (_, i) => ({
+                id: i,
+                hue: Math.floor((i * 47 + Math.random() * 25) % 360),
+                left: 6 + ((i * 17 + Math.random() * 12) % 88),
+                floatDuration: 11 + Math.random() * 7,
+                swayDuration: 2.8 + Math.random() * 2.5,
+                delay: Math.random() * 7,
+                popped: false
+            }));
 
         const App = () => {
-            const [step, setStep] = useState('ready'); // ready, love, curtain_reveal
+            const [step, setStep] = useState('ready'); // ready | love | happy | sad | curtain_reveal
             const [isCurtainOpen, setIsCurtainOpen] = useState(false);
             const [isLit, setIsLit] = useState(false);
             const [showBalloons, setShowBalloons] = useState(false);
             const [showCake, setShowCake] = useState(false);
-            const [isCandleLit, setIsCandleLit] = useState(false);
-            const [isCakeCut, setIsCakeCut] = useState(false);
             const [showWishes, setShowWishes] = useState(false);
-            
-            // Interaction states
-            const [noStyle, setNoStyle] = useState({ transform: 'scale(1)' });
+            const [isMuted, setIsMuted] = useState(false);
+            const [activeAudioId, setActiveAudioId] = useState(null);
+
+            const [noStyle, setNoStyle] = useState({ transform: 'translate(0px, 0px) scale(1)' });
             const [noClickCount, setNoClickCount] = useState(0);
             const [message, setMessage] = useState(null);
-            
-            const [balloons, setBalloons] = useState([]);
-            const [poppingBalloons, setPoppingBalloons] = useState({}); // { id: {x, y, color} }
-            
-            const [mousePos, setMousePos] = useState({ x: 50, y: 50 });
-            const containerRef = useRef(null);
 
-            // Generate Balloons Once
+            const [balloons, setBalloons] = useState(() => generateBalloons());
+            const [poppingBalloons, setPoppingBalloons] = useState({});
+
+            const containerRef = useRef(null);
+            const toastTimerRef = useRef(null);
+            const rafRef = useRef(null);
+            const isMutedRef = useRef(isMuted);
+            const lastDodgeRef = useRef(0);
+
             useEffect(() => {
-                const initialBalloons = [...Array(24)].map((_, i) => ({
-                    id: i,
-                    hue: Math.floor(Math.random() * 360),
-                    left: 5 + Math.random() * 90,
-                    floatDuration: 12 + Math.random() * 8,
-                    swayDuration: 3 + Math.random() * 3,
-                    delay: Math.random() * 8,
-                    popped: false
-                }));
-                setBalloons(initialBalloons);
+                isMutedRef.current = isMuted;
+            }, [isMuted]);
+
+            useEffect(() => {
+                return () => {
+                    if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+                    if (rafRef.current) cancelAnimationFrame(rafRef.current);
+                };
             }, []);
 
+            const poppedCount = useMemo(() => balloons.filter(b => b.popped).length, [balloons]);
+
+            // Auto-open velvet curtains on entering theater stage
             useEffect(() => {
                 if (step === 'curtain_reveal') {
-                    const timer = setTimeout(() => setIsCurtainOpen(true), 1000);
+                    const timer = setTimeout(() => {
+                        setIsCurtainOpen(true);
+                        sound.playChime(isMutedRef.current);
+                    }, 650);
                     return () => clearTimeout(timer);
                 }
             }, [step]);
 
-            const handleMouseMove = (e) => {
-                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-                if (containerRef.current) {
-                    const rect = containerRef.current.getBoundingClientRect();
+            // Spotlight tracking via CSS variables (no React state re-renders)
+            const handlePointerMove = useCallback((e) => {
+                const point = e.touches ? e.touches[0] : e;
+                if (!point || !containerRef.current) return;
+                const { clientX, clientY } = point;
+
+                if (rafRef.current) cancelAnimationFrame(rafRef.current);
+                rafRef.current = requestAnimationFrame(() => {
+                    const el = containerRef.current;
+                    if (!el) return;
+                    const rect = el.getBoundingClientRect();
                     const x = ((clientX - rect.left) / rect.width) * 100;
                     const y = ((clientY - rect.top) / rect.height) * 100;
-                    setMousePos({ x, y });
-                }
-            };
+                    el.style.setProperty('--spot-x', `${x.toFixed(1)}%`);
+                    el.style.setProperty('--spot-y', `${y.toFixed(1)}%`);
+                });
+            }, []);
 
-            const showAlert = (text) => {
+            const showToast = useCallback((text) => {
                 setMessage(text);
-                setTimeout(() => setMessage(null), 3000);
-            };
+                if (toastTimerRef.current) clearTimeout(toastTimerRef.current);
+                toastTimerRef.current = setTimeout(() => setMessage(null), 2400);
+            }, []);
 
-            // Dodging No Button Logic
-            const handleNoHover = (e) => {
+            // Safe viewport-bounded dodging button logic (touch & mouse friendly)
+            const handleNoDodge = () => {
+                const now = Date.now();
+                if (now - lastDodgeRef.current < 260) return;
+                lastDodgeRef.current = now;
+
+                sound.playDodge(isMuted);
                 const count = noClickCount + 1;
                 setNoClickCount(count);
-                
+
                 if (count > 5) {
                     setStep('sad');
                     return;
                 }
 
-                // Calculate random jump distance
-                const jumpX = (Math.random() > 0.5 ? 1 : -1) * (50 + Math.random() * 100);
-                const jumpY = (Math.random() > 0.5 ? 1 : -1) * (50 + Math.random() * 100);
-                
+                const maxJumpX = Math.min(110, window.innerWidth * 0.24);
+                const maxJumpY = 65;
+                const jumpX = (Math.random() > 0.5 ? 1 : -1) * (42 + Math.random() * maxJumpX);
+                const jumpY = (Math.random() > 0.5 ? 1 : -1) * (24 + Math.random() * maxJumpY);
+
                 setNoStyle({
-                    transform: `translate(${jumpX}px, ${jumpY}px) scale(${1 - count * 0.1})`,
-                    transition: 'all 0.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
+                    transform: `translate(${jumpX.toFixed(0)}px, ${jumpY.toFixed(0)}px) scale(${Math.max(0.55, 1 - count * 0.08)})`,
+                    transition: 'transform 0.22s cubic-bezier(0.25, 0.46, 0.45, 0.94)'
                 });
-                
-                const messages = ["Nope!", "Try again!", "Too slow!", "Nuh-uh!", "Catch me!"];
-                showAlert(messages[Math.floor(Math.random() * messages.length)] + " 😉");
+
+                const quips = ["Nope!", "Try again!", "Too slow!", "Nuh-uh!", "Catch me!"];
+                showToast(`${quips[count % quips.length]} 😉`);
             };
 
-            const popBalloon = (e, balloon) => {
+            const popBalloon = useCallback((e, balloon) => {
                 if (balloon.popped) return;
-                
+                sound.playPop(isMutedRef.current);
+
                 const rect = e.currentTarget.getBoundingClientRect();
-                
-                // Mark as popped in main array
-                setBalloons(prev => prev.map(b => b.id === balloon.id ? { ...b, popped: true } : b));
-                
-                // Add to popping animation state
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+
+                setBalloons(prev => prev.map(b => (b.id === balloon.id ? { ...b, popped: true } : b)));
                 setPoppingBalloons(prev => ({
                     ...prev,
                     [balloon.id]: {
-                        x: rect.left + rect.width / 2,
-                        y: rect.top + rect.height / 2,
-                        color: `hsla(${balloon.hue}, 70%, 60%, 1)`
+                        x: cx,
+                        y: cy,
+                        color: `hsla(${balloon.hue}, 75%, 60%, 1)`
                     }
                 }));
 
-                // Cleanup pop animation after it finishes
                 setTimeout(() => {
                     setPoppingBalloons(prev => {
                         const next = { ...prev };
@@ -306,228 +2291,270 @@
                         return next;
                     });
                 }, 500);
+            }, []);
+
+            const respawnBalloons = () => {
+                sound.playChime(isMuted);
+                setBalloons(generateBalloons());
+                showToast("Fresh balloons released! 🎈");
             };
 
-            const EnhancedCake = () => {
-                const cakeExterior = (
-                    <React.Fragment>
-                        {/* Bottom Tier */}
-                        <rect x="30" y="110" width="140" height="60" rx="12" fill="#fbcfe8" />
-                        <path d="M30 125 Q 45 145, 65 125 T 100 125 T 135 125 T 170 125 L 170 110 L 30 110 Z" fill="#f472b6" />
-                        
-                        {/* Top Tier */}
-                        <rect x="55" y="60" width="90" height="55" rx="10" fill="#fce7f3" />
-                        <path d="M55 75 Q 70 95, 85 75 T 115 75 T 145 75 L 145 60 L 55 60 Z" fill="#fbcfe8" />
-                        
-                        {/* Sprinkles (Bottom Tier) */}
-                        <rect x="45" y="145" width="6" height="3" rx="1.5" fill="#fbbf24" transform="rotate(15 45 145)" />
-                        <rect x="80" y="155" width="6" height="3" rx="1.5" fill="#60a5fa" transform="rotate(-20 80 155)" />
-                        <rect x="115" y="140" width="6" height="3" rx="1.5" fill="#34d399" transform="rotate(45 115 140)" />
-                        <rect x="150" y="150" width="6" height="3" rx="1.5" fill="#a78bfa" transform="rotate(-15 150 150)" />
-                        
-                        {/* Sprinkles (Top Tier) */}
-                        <rect x="70" y="95" width="5" height="3" rx="1.5" fill="#fbbf24" transform="rotate(-30 70 95)" />
-                        <rect x="105" y="85" width="5" height="3" rx="1.5" fill="#60a5fa" transform="rotate(10 105 85)" />
-                        <rect x="125" y="100" width="5" height="3" rx="1.5" fill="#34d399" transform="rotate(60 125 100)" />
-                    </React.Fragment>
-                );
-
-                return (
-                    <g>
-                        {/* Plate */}
-                        <ellipse cx="100" cy="180" rx="90" ry="15" fill="#1f2937" opacity="0.3" filter="blur(3px)" />
-                        <ellipse cx="100" cy="178" rx="85" ry="12" fill="#f1f5f9" />
-                        <ellipse cx="100" cy="176" rx="75" ry="10" fill="#e2e8f0" />
-
-                        {/* Left Half */}
-                        <g className={isCakeCut ? 'cut-left' : ''}>
-                            {/* Inside Cut Face (Attached to Left Slice, revealed when cut) */}
-                            <g className={`transition-opacity duration-500 delay-100 ${isCakeCut ? 'opacity-100' : 'opacity-0'}`}>
-                                <path d="M100 60 L 115 65 L 115 170 L 100 170 Z" fill="#fdf2f8" />
-                                <path d="M100 85 L 115 90 L 115 98 L 100 93 Z" fill="#be185d" />
-                                <path d="M100 130 L 115 135 L 115 143 L 100 138 Z" fill="#be185d" />
-                            </g>
-
-                            {/* Clipped Exterior */}
-                            <g clipPath="url(#lSide)">
-                                {cakeExterior}
-                            </g>
-                        </g>
-
-                        {/* Right Half */}
-                        <g className={isCakeCut ? 'cut-right' : ''}>
-                            <g clipPath="url(#rSide)">
-                                {cakeExterior}
-                            </g>
-                            {/* Candle on right half */}
-                            <g>
-                                <rect x="96" y="25" width="8" height="35" fill="#fbbf24" rx="2" />
-                                <path d="M96 30 L 104 35 M 96 40 L 104 45 M 96 50 L 104 55" stroke="#f59e0b" strokeWidth="2" />
-                                <line x1="100" y1="25" x2="100" y2="18" stroke="#4b5563" strokeWidth="2" />
-                                {isCandleLit && (
-                                    <g className="animate-flame">
-                                        <path d="M100 2 C 94 10, 94 16, 100 18 C 106 16, 106 10, 100 2 Z" fill="#fbbf24" opacity="0.6" filter="blur(1px)" />
-                                        <path d="M100 7 C 97 12, 97 15, 100 17 C 103 15, 103 12, 100 7 Z" fill="#f97316" />
-                                        <path d="M100 10 C 98.5 13, 98.5 14, 100 16 C 101.5 14, 101.5 13, 100 10 Z" fill="#ffffff" />
-                                    </g>
-                                )}
-                            </g>
-                        </g>
-                    </g>
-                );
+            const resetFullSurprise = () => {
+                setActiveAudioId(null);
+                setStep('ready');
+                setIsCurtainOpen(false);
+                setIsLit(false);
+                setShowBalloons(false);
+                setShowCake(false);
+                setShowWishes(false);
+                setNoClickCount(0);
+                setNoStyle({ transform: 'translate(0px, 0px) scale(1)' });
+                setBalloons(generateBalloons());
+                setPoppingBalloons({});
+                setMessage(null);
+                window.scrollTo({ top: 0, behavior: 'smooth' });
             };
 
-            const StunningConfetti = () => (
-                <div className="absolute inset-0 pointer-events-none z-50 overflow-hidden">
-                    {[...Array(80)].map((_, i) => {
-                        const colors = ['#f472b6', '#818cf8', '#fbbf24', '#34d399', '#f87171', '#c084fc'];
-                        const color = colors[i % colors.length];
-                        const size = 6 + Math.random() * 8;
-                        const isCircle = Math.random() > 0.5;
-                        return (
-                            <div 
-                                key={i} 
-                                className="absolute animate-confetti-fall shadow-sm" 
-                                style={{ 
-                                    backgroundColor: color, 
-                                    left: `${Math.random() * 100}%`, 
-                                    top: `-5%`,
-                                    width: `${size}px`,
-                                    height: `${isCircle ? size : size * 2}px`,
-                                    borderRadius: isCircle ? '50%' : '2px',
-                                    animationDelay: `${Math.random() * 4}s`, 
-                                    animationDuration: `${3 + Math.random() * 4}s`,
-                                    animationTimingFunction: 'cubic-bezier(0.25, 0.46, 0.45, 0.94)'
-                                }} 
-                            />
-                        )
-                    })}
-                </div>
+            const SoundToggle = (
+                <button
+                    onClick={() => setIsMuted(m => !m)}
+                    aria-label={isMuted ? "Unmute sound effects" : "Mute sound effects"}
+                    className="fixed top-4 right-4 z-[70] p-3 rounded-full glass-card text-white/90 hover:text-white hover:bg-white/20 active:scale-95 transition-all"
+                >
+                    <Icon name={isMuted ? "volume-x" : "volume-2"} size={20} />
+                </button>
             );
 
+            // ==========================================
             // RENDER SETUP SCREENS
+            // ==========================================
             if (step !== 'curtain_reveal') {
-                const steps = {
-                    ready: { 
-                        title: "ARE YOU READY? ❤️", 
-                        subtitle: "Something truly magical is waiting for you.", 
-                        buttons: [{ label: "I'M READY!", color: "bg-white/20 hover:bg-white/30 text-white border border-white/40", onClick: () => setStep('love') }] 
-                    },
-                    love: { 
-                        title: "BUT FIRST... 💖", 
-                        subtitle: "Do you love me? (Be entirely honest! ❤️)", 
+                const stepsConfig = {
+                    ready: {
+                        title: "ARE YOU READY? ❤️",
+                        subtitle: "Something truly magical is waiting for you.",
                         buttons: [
-                            { label: "YES, A LOT! 🥰", color: "bg-pink-500 hover:bg-pink-400 text-white shadow-[0_0_20px_rgba(236,72,153,0.5)] border border-pink-400", onClick: () => setStep('happy') }, 
-                            { label: "NOT REALLY", color: "bg-white/10 text-white/50 border border-white/10", onMouseEnter: handleNoHover, onClick: handleNoHover, style: { ...noStyle, position: noClickCount > 0 ? 'absolute' : 'relative', zIndex: 50 } }
-                        ] 
+                            {
+                                label: "I'M READY!",
+                                color: "bg-white/20 hover:bg-white/30 text-white border border-white/40",
+                                onClick: () => {
+                                    sound.playChime(isMuted);
+                                    setStep('love');
+                                }
+                            }
+                        ]
                     },
-                    happy: { 
-                        title: "I KNEW IT! 💘", 
-                        subtitle: "You're absolutely amazing. Let's head to the theater.", 
-                        buttons: [{ label: "OPEN THE CURTAINS", color: "bg-indigo-500 hover:bg-indigo-400 text-white shadow-[0_0_20px_rgba(99,102,241,0.5)]", onClick: () => setStep('curtain_reveal') }] 
+                    love: {
+                        title: "BUT FIRST... 💖",
+                        subtitle: "Do you love me? (Be entirely honest! ❤️)",
+                        buttons: [
+                            {
+                                label: "YES, A LOT! 🥰",
+                                color: "bg-pink-500 hover:bg-pink-400 text-white shadow-[0_0_24px_rgba(236,72,153,0.5)] border border-pink-400",
+                                onClick: () => {
+                                    sound.playChime(isMuted);
+                                    setStep('happy');
+                                }
+                            },
+                            {
+                                label: "NOT REALLY",
+                                color: "bg-white/10 text-white/60 border border-white/15",
+                                onMouseEnter: handleNoDodge,
+                                onTouchStart: handleNoDodge,
+                                onClick: handleNoDodge,
+                                style: {
+                                    ...noStyle,
+                                    position: noClickCount > 0 ? 'absolute' : 'relative',
+                                    zIndex: 50
+                                }
+                            }
+                        ]
                     },
-                    sad: { 
-                        title: "💔 HEARTBROKEN 💔", 
-                        subtitle: "Okay... I'll let you try that again.", 
-                        buttons: [{ label: "I WAS JOKING!", color: "bg-pink-500 text-white", onClick: () => { setNoClickCount(0); setNoStyle({transform: 'scale(1)'}); setStep('love'); } }] 
+                    happy: {
+                        title: "I KNEW IT! 💘",
+                        subtitle: "You're absolutely amazing. Let's head to the theater.",
+                        buttons: [
+                            {
+                                label: "OPEN THE CURTAINS ✨",
+                                color: "bg-indigo-500 hover:bg-indigo-400 text-white shadow-[0_0_24px_rgba(99,102,241,0.5)] border border-indigo-400/50",
+                                onClick: () => setStep('curtain_reveal')
+                            }
+                        ]
+                    },
+                    sad: {
+                        title: "💔 HEARTBROKEN 💔",
+                        subtitle: "Okay... I'll let you try that again.",
+                        buttons: [
+                            {
+                                label: "I WAS JOKING! 💕",
+                                color: "bg-pink-500 hover:bg-pink-400 text-white shadow-[0_0_20px_rgba(236,72,153,0.45)]",
+                                onClick: () => {
+                                    setNoClickCount(0);
+                                    setNoStyle({ transform: 'translate(0px, 0px) scale(1)' });
+                                    setStep('love');
+                                }
+                            }
+                        ]
                     }
                 };
-                const current = steps[step];
+
+                const current = stepsConfig[step];
 
                 return (
                     <div className="min-h-screen-safe relative flex items-center justify-center p-4 overflow-hidden">
                         <SetupBackground />
-                        <div className="glass-card w-full max-sm:px-4 max-w-md rounded-[2.5rem] p-10 text-center relative z-10 transform transition-all duration-500 hover:shadow-2xl">
-                            
-                            {/* Decorative Love Signs */}
-                            <div className="absolute top-6 left-6 animate-pulse opacity-70 pointer-events-none"><Icon name="heart" className="text-pink-400" fill="#f472b6" size={28} /></div>
-                            <div className="absolute top-6 right-6 animate-pulse opacity-70 pointer-events-none" style={{animationDelay: '0.5s'}}><Icon name="heart" className="text-pink-400" fill="#f472b6" size={28} /></div>
-                            <div className="absolute bottom-6 left-6 animate-pulse opacity-70 pointer-events-none" style={{animationDelay: '1s'}}><Icon name="heart" className="text-purple-400" fill="#c084fc" size={28} /></div>
-                            <div className="absolute bottom-6 right-6 animate-pulse opacity-70 pointer-events-none" style={{animationDelay: '1.5s'}}><Icon name="heart" className="text-purple-400" fill="#c084fc" size={28} /></div>
+                        {SoundToggle}
+
+                        <div className="glass-card w-full max-w-md rounded-[2.25rem] px-6 py-10 sm:p-10 text-center relative z-10 animate-fade-zoom">
+                            {/* Corner Hearts */}
+                            <div className="absolute top-5 left-5 animate-pulse opacity-65 pointer-events-none">
+                                <Icon name="heart" className="text-pink-400" fill="#f472b6" size={24} />
+                            </div>
+                            <div className="absolute top-5 right-5 animate-pulse opacity-65 pointer-events-none" style={{ animationDelay: '0.5s' }}>
+                                <Icon name="heart" className="text-pink-400" fill="#f472b6" size={24} />
+                            </div>
+                            <div className="absolute bottom-10 left-5 animate-pulse opacity-65 pointer-events-none" style={{ animationDelay: '1s' }}>
+                                <Icon name="heart" className="text-purple-400" fill="#c084fc" size={24} />
+                            </div>
+                            <div className="absolute bottom-10 right-5 animate-pulse opacity-65 pointer-events-none" style={{ animationDelay: '1.5s' }}>
+                                <Icon name="heart" className="text-purple-400" fill="#c084fc" size={24} />
+                            </div>
 
                             <div className="flex justify-center mb-6">
                                 <div className="w-20 h-20 bg-gradient-to-tr from-pink-500 to-purple-500 rounded-3xl flex items-center justify-center rotate-12 shadow-xl animate-heartbeat">
-                                    <Icon name="heart" className="text-white" fill="white" size={40} />
+                                    <Icon name="heart" className="text-white" fill="white" size={38} />
                                 </div>
                             </div>
-                            <h1 className="text-3xl font-black tracking-tight text-white mb-3 uppercase drop-shadow-md">{current.title}</h1>
-                            <p className="text-blue-100/80 text-lg mb-10 font-medium">{current.subtitle}</p>
-                            <div className="flex flex-col items-center gap-4 relative min-h-[120px] mb-6">
+
+                            <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-white mb-3 uppercase drop-shadow-md">
+                                {current.title}
+                            </h1>
+                            <p className="text-blue-100/85 text-base sm:text-lg mb-8 font-medium">
+                                {current.subtitle}
+                            </p>
+
+                            <div className="flex flex-col items-center gap-4 relative min-h-[130px] mb-6">
                                 {current.buttons.map((btn, idx) => (
-                                    <button 
-                                        key={idx} 
-                                        onClick={btn.onClick} 
+                                    <button
+                                        key={idx}
+                                        onClick={btn.onClick}
                                         onMouseEnter={btn.onMouseEnter}
-                                        onTouchStart={btn.onMouseEnter} // for mobile dodge
-                                        style={btn.style} 
-                                        className={`py-4 px-8 rounded-2xl font-bold text-lg transition-colors active:scale-95 shadow-lg backdrop-blur-md w-full max-w-[280px] ${btn.color}`}
+                                        onTouchStart={btn.onTouchStart}
+                                        style={btn.style}
+                                        className={`py-4 px-7 rounded-2xl font-bold text-base sm:text-lg transition-colors active:scale-95 shadow-lg backdrop-blur-md w-full max-w-[270px] ${btn.color}`}
                                     >
                                         {btn.label}
                                     </button>
                                 ))}
                             </div>
-                            
-                            {/* The Love Sign */}
-                            <div className="absolute bottom-5 left-1/2 -translate-x-1/2 text-white/50 text-[10px] font-bold tracking-[0.2em] uppercase whitespace-nowrap flex items-center gap-1.5 opacity-80">
-                                MADE WITH LOVE💘FOR YOU TANIYA-JI
+
+                            <div className="text-white/55 text-[10px] sm:text-xs font-bold tracking-[0.2em] uppercase whitespace-nowrap">
+                                MADE WITH LOVE 💘 FOR YOU TANIYA-JI
                             </div>
                         </div>
-                        {message && (<div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] bg-white text-indigo-900 px-6 py-3 rounded-full font-bold shadow-2xl text-sm animate-bounce">{message}</div>)}
+
+                        {message && (
+                            <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] bg-white text-indigo-950 px-6 py-3 rounded-full font-bold shadow-2xl text-sm animate-bounce">
+                                {message}
+                            </div>
+                        )}
                     </div>
                 );
             }
 
+            // ==========================================
             // RENDER THEATER STAGE
+            // ==========================================
+            const isCanvasActive = showCake && !showWishes;
+
             return (
-                <div ref={containerRef} onMouseMove={handleMouseMove} onTouchMove={handleMouseMove} className="min-h-screen-safe bg-neutral-950 flex flex-col items-center justify-start relative overflow-hidden font-sans select-none pb-12">
-                    
-                    {/* Dynamic Spotlight / Ambient Lighting */}
-                    <div 
-                        className={`absolute inset-0 pointer-events-none z-10 transition-opacity duration-1000 ${isLit ? 'opacity-20' : 'opacity-100'}`} 
-                        style={{ 
-                            background: `radial-gradient(circle 250px at ${mousePos.x}% ${mousePos.y}%, rgba(255,255,255,0.1) 0%, transparent 100%)` 
-                        }} 
+                <div
+                    ref={containerRef}
+                    onMouseMove={handlePointerMove}
+                    onTouchMove={handlePointerMove}
+                    className="min-h-screen-safe bg-neutral-950 flex flex-col items-center justify-start relative overflow-x-hidden font-sans select-none pb-16"
+                >
+                    {!isCanvasActive && SoundToggle}
+
+                    {/* Balloon Pop Counter Pill */}
+                    {showBalloons && !isCanvasActive && !showWishes && (
+                        <div className="fixed top-4 left-4 z-[60] flex items-center gap-2 px-4 py-2 rounded-full glass-card text-xs sm:text-sm font-bold text-pink-200 animate-fade-zoom">
+                            <span>🎈 Popped: {poppedCount}/{balloons.length}</span>
+                            {poppedCount === balloons.length && (
+                                <button
+                                    onClick={respawnBalloons}
+                                    className="ml-1 px-2.5 py-0.5 bg-pink-500 text-white rounded-full text-xs hover:bg-pink-400 transition"
+                                >
+                                    More!
+                                </button>
+                            )}
+                        </div>
+                    )}
+
+                    {/* Dynamic Spotlight & Ambient Glow */}
+                    <div
+                        className={`fixed inset-0 pointer-events-none z-10 transition-opacity duration-1000 stage-spotlight ${isLit ? 'opacity-40' : 'opacity-100'}`}
                     />
-                    <div className={`absolute inset-0 pointer-events-none z-0 transition-opacity duration-[3000ms] ${isLit ? 'opacity-100' : 'opacity-0'}`}>
-                        <div className="absolute top-0 left-1/4 w-1/2 h-full bg-gradient-to-b from-indigo-500/20 via-purple-500/10 to-transparent blur-[100px]" />
+                    <div className={`fixed inset-0 pointer-events-none z-0 transition-opacity duration-[2200ms] ${isLit ? 'opacity-100' : 'opacity-0'}`}>
+                        <div className="absolute top-0 left-1/4 w-1/2 h-full bg-gradient-to-b from-indigo-500/20 via-purple-500/12 to-transparent blur-[110px]" />
                     </div>
 
                     {/* Fairy Lights */}
-                    <div className={`absolute top-0 left-0 w-full h-20 z-50 flex justify-around items-start px-2 transition-opacity duration-1000 ${isLit ? 'opacity-100' : 'opacity-0'}`}>
-                        <svg className="absolute top-0 left-0 w-full h-full pointer-events-none overflow-visible">
-                            <path d="M -10 15 Q 50 40 100 15 T 200 15 T 300 15 T 400 15 T 500 15 T 600 15" fill="none" stroke="#222" strokeWidth="2" />
-                        </svg>
-                        {[...Array(12)].map((_, i) => (
-                            <div key={i} className="relative flex flex-col items-center mt-2">
-                                <div className="w-1 h-3 bg-neutral-800 rounded-sm" />
-                                <div className="diwali-bulb w-4 h-6 rounded-full bg-gradient-to-b from-yellow-100 via-yellow-300 to-orange-500 shadow-lg" style={{ animationDelay: `${i * 0.15}s` }} />
-                            </div>
-                        ))}
-                    </div>
+                    {!isCanvasActive && (
+                        <div className={`fixed top-0 left-0 w-full h-20 z-30 flex justify-around items-start px-2 pointer-events-none transition-opacity duration-1000 ${isLit ? 'opacity-100' : 'opacity-0'}`}>
+                            <svg viewBox="0 0 600 50" preserveAspectRatio="none" className="absolute top-0 left-0 w-full h-full overflow-visible">
+                                <path d="M 0 12 Q 50 38 100 12 T 200 12 T 300 12 T 400 12 T 500 12 T 600 12" fill="none" stroke="#262626" strokeWidth="2" />
+                            </svg>
+                            {Array.from({ length: 12 }, (_, i) => (
+                                <div key={i} className="relative flex flex-col items-center mt-2">
+                                    <div className="w-1.5 h-3 bg-neutral-800 rounded-sm" />
+                                    <div
+                                        className="diwali-bulb w-4 h-6 rounded-full bg-gradient-to-b from-yellow-100 via-yellow-300 to-orange-500 shadow-lg"
+                                        style={{ animationDelay: `${i * 0.14}s` }}
+                                    />
+                                </div>
+                            ))}
+                        </div>
+                    )}
 
-                    {/* Balloons Engine */}
-                    {showBalloons && (
+                    {/* Floating Interactive Balloons */}
+                    {showBalloons && !isCanvasActive && !showWishes && (
                         <div className="fixed inset-0 z-20 overflow-hidden pointer-events-none">
                             {balloons.map((b) => {
                                 if (b.popped) return null;
                                 return (
-                                    <div key={b.id} className="absolute pointer-events-auto group" style={{ left: `${b.left}%`, bottom: `-150px`, animation: `floatUp ${b.floatDuration}s linear infinite`, animationDelay: `-${b.delay}s` }}>
-                                        <div className="group-hover:[animation-play-state:paused]" style={{ animation: `sway ${b.swayDuration}s ease-in-out infinite alternate` }}>
-                                            <div className="p-4 cursor-crosshair transition-transform duration-300 hover:scale-110 active:scale-90 flex flex-col items-center" onClick={(e) => popBalloon(e, b)}>
-                                                {/* Balloon Body */}
-                                                <div 
-                                                    className="w-14 h-[72px] balloon-base relative z-10" 
-                                                    style={{ 
-                                                        backgroundColor: `hsla(${b.hue}, 70%, 55%, 0.9)`, 
+                                    <div
+                                        key={b.id}
+                                        className="absolute pointer-events-auto group"
+                                        style={{
+                                            left: `${b.left}%`,
+                                            bottom: '-150px',
+                                            animation: `floatUp ${b.floatDuration}s linear infinite`,
+                                            animationDelay: `-${b.delay}s`
+                                        }}
+                                    >
+                                        <div
+                                            className="group-hover:[animation-play-state:paused]"
+                                            style={{ animation: `sway ${b.swayDuration}s ease-in-out infinite alternate` }}
+                                        >
+                                            <div
+                                                className="p-3 cursor-crosshair transition-transform duration-200 hover:scale-110 active:scale-90 flex flex-col items-center"
+                                                onClick={(e) => popBalloon(e, b)}
+                                            >
+                                                <div
+                                                    className="w-14 h-[72px] balloon-base relative z-10"
+                                                    style={{
+                                                        backgroundColor: `hsla(${b.hue}, 72%, 55%, 0.92)`,
                                                         borderRadius: '50% 50% 50% 50% / 40% 40% 60% 60%'
                                                     }}
                                                 >
-                                                    {/* Knot */}
-                                                    <div className="absolute -bottom-2 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 rounded-sm" style={{ backgroundColor: `hsla(${b.hue}, 70%, 45%, 1)` }}></div>
+                                                    <div
+                                                        className="absolute -bottom-1.5 left-1/2 -translate-x-1/2 w-3 h-3 rotate-45 rounded-sm"
+                                                        style={{ backgroundColor: `hsla(${b.hue}, 72%, 45%, 1)` }}
+                                                    />
                                                 </div>
-                                                {/* String */}
-                                                <svg width="20" height="60" className="opacity-50 mt-1">
-                                                    <path d="M10 0 Q 20 20, 10 40 T 10 60" fill="none" stroke="white" strokeWidth="1" />
+                                                <svg width="20" height="56" className="opacity-50 mt-0.5">
+                                                    <path d="M10 0 Q 20 18, 10 36 T 10 56" fill="none" stroke="white" strokeWidth="1.2" />
                                                 </svg>
                                             </div>
                                         </div>
@@ -537,19 +2564,19 @@
                         </div>
                     )}
 
-                    {/* Pop Particles Layer */}
+                    {/* Balloon Pop Particle Burst Layer */}
                     <div className="fixed inset-0 z-50 pointer-events-none overflow-hidden">
                         {Object.entries(poppingBalloons).map(([id, pos]) => (
                             <div key={`pop-${id}`}>
-                                {[...Array(6)].map((_, i) => {
-                                    const angle = (i * 60) * (Math.PI / 180);
-                                    const dist = 50 + Math.random() * 30;
-                                    const tx = Math.cos(angle) * dist;
-                                    const ty = Math.sin(angle) * dist;
+                                {Array.from({ length: 8 }, (_, i) => {
+                                    const angle = (i * 45) * (Math.PI / 180);
+                                    const dist = 48 + (i % 3) * 16;
+                                    const tx = (Math.cos(angle) * dist).toFixed(1);
+                                    const ty = (Math.sin(angle) * dist).toFixed(1);
                                     return (
-                                        <div 
+                                        <div
                                             key={`particle-${id}-${i}`}
-                                            className="absolute w-3 h-3 rounded-full pop-particle shadow-md"
+                                            className="absolute w-2.5 h-2.5 rounded-full pop-particle shadow-md"
                                             style={{
                                                 left: pos.x,
                                                 top: pos.y,
@@ -557,169 +2584,259 @@
                                                 '--translate': `translate(${tx}px, ${ty}px)`
                                             }}
                                         />
-                                    )
+                                    );
                                 })}
                             </div>
                         ))}
                     </div>
 
-                    {/* Main Content Area */}
-                    <div className={`relative z-30 text-center px-4 pt-28 w-full max-w-2xl mx-auto transition-all duration-1000 ${isCurtainOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-90'}`}>
-                        {!isLit ? (
-                            <div className="space-y-10 flex flex-col items-center">
-                                <h1 className="text-4xl font-black text-neutral-600 tracking-widest uppercase drop-shadow-lg">The Stage is Dark</h1>
-                                <button onClick={() => setIsLit(true)} className="group relative px-12 py-6 bg-white text-neutral-900 font-bold text-2xl rounded-full transition-all hover:scale-105 active:scale-95 overflow-hidden shadow-[0_0_40px_rgba(255,255,255,0.2)]">
-                                    <span className="relative z-10 flex items-center gap-3"><Icon name="power" size={28} /> Turn on Lights</span>
-                                    <div className="absolute inset-0 bg-gradient-to-r from-yellow-300 to-orange-400 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
-                                </button>
-                            </div>
-                        ) : !showBalloons ? (
-                            <div className="space-y-8 animate-in fade-in zoom-in duration-700 flex flex-col items-center">
-                                <div className="inline-block p-4 bg-pink-500/20 rounded-full mb-2"><Icon name="sparkles" size={40} className="text-pink-300" /></div>
-                                <h1 className="text-4xl md:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-300 to-purple-300 tracking-tight uppercase">Let's Celebrate!</h1>
-                                <p className="text-blue-100/70 font-medium text-xl">The lighting is perfect. What's next?</p>
-                                <button onClick={() => setShowBalloons(true)} className="mt-4 px-12 py-5 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold text-xl rounded-full shadow-[0_0_30px_rgba(236,72,153,0.4)] active:scale-95 transition-all flex items-center gap-3">
-                                    Bring out Balloons! <span className="text-2xl">🎈</span>
-                                </button>
-                            </div>
-                        ) : !showCake ? (
-                            <div className="space-y-8 animate-in slide-in-from-bottom-10 duration-700 flex flex-col items-center pt-10">
-                                <h1 className="text-4xl md:text-5xl font-black text-indigo-200 tracking-tight uppercase leading-tight drop-shadow-md">Pop some balloons,<br/>then...</h1>
-                                <button onClick={() => setShowCake(true)} className="px-12 py-5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-xl rounded-full shadow-[0_0_30px_rgba(79,70,229,0.4)] active:scale-95 transition-all flex items-center gap-3 mt-4">
-                                    Bring the Cake <span className="text-2xl">🎂</span>
-                                </button>
-                            </div>
-                        ) : (
-                            <div className="flex flex-col items-center w-full">
-                                {!showWishes && (
-                                    <div className="flex flex-col items-center w-full">
-                                        
-                                        {/* CAKE SVG CONTAINER */}
-                                        <div className="relative w-72 h-72 md:w-96 md:h-96 mb-8 drop-shadow-2xl">
-                                            <svg viewBox="0 0 200 200" className="w-full h-full overflow-visible">
-                                                <defs>
-                                                    <clipPath id="lSide"><rect x="0" y="0" width="100" height="200" /></clipPath>
-                                                    <clipPath id="rSide"><rect x="100" y="0" width="100" height="200" /></clipPath>
-                                                </defs>
-                                                <EnhancedCake />
-                                            </svg>
+                    {/* Full-Screen 3D Interactive Make-a-Wish Canvas (Outside Any Transformed Ancestor) */}
+                    {isCanvasActive && (
+                        <MakeAWishCanvas
+                            isMuted={isMuted}
+                            onToggleMute={() => setIsMuted(m => !m)}
+                            onContinueToWishes={() => {
+                                sound.playChime(isMuted);
+                                setShowWishes(true);
+                                window.scrollTo({ top: 0, behavior: 'smooth' });
+                            }}
+                        />
+                    )}
+
+                    {/* Full-Viewport Celebration Confetti for Wishes Section */}
+                    {showWishes && <StunningConfetti />}
+
+                    {/* Main Stage Content Area */}
+                    {!isCanvasActive && (
+                        <div className={`relative z-30 text-center px-4 pt-28 w-full max-w-4xl mx-auto transition-all duration-1000 ${isCurtainOpen ? 'opacity-100 scale-100' : 'opacity-0 scale-95'}`}>
+                            {!isLit ? (
+                                <div className="space-y-10 flex flex-col items-center pt-10">
+                                    <h1 className="text-3xl sm:text-5xl font-black text-neutral-500 tracking-widest uppercase drop-shadow-lg">
+                                        The Stage is Dark
+                                    </h1>
+                                    <button
+                                        onClick={() => {
+                                            sound.playChime(isMuted);
+                                            setIsLit(true);
+                                        }}
+                                        className="group relative px-10 py-5 bg-white text-neutral-900 font-bold text-xl sm:text-2xl rounded-full transition-all hover:scale-105 active:scale-95 overflow-hidden shadow-[0_0_40px_rgba(255,255,255,0.2)]"
+                                    >
+                                        <span className="relative z-10 flex items-center gap-3">
+                                            <Icon name="power" size={26} /> Turn on Lights
+                                        </span>
+                                        <div className="absolute inset-0 bg-gradient-to-r from-yellow-300 to-orange-400 translate-y-full group-hover:translate-y-0 transition-transform duration-300 ease-out" />
+                                    </button>
+                                </div>
+                            ) : !showBalloons ? (
+                                <div className="space-y-7 animate-fade-zoom flex flex-col items-center pt-8">
+                                    <div className="inline-block p-4 bg-pink-500/20 rounded-full">
+                                        <Icon name="sparkles" size={38} className="text-pink-300" />
+                                    </div>
+                                    <h1 className="text-4xl sm:text-5xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-300 to-purple-300 tracking-tight uppercase">
+                                        Let&apos;s Celebrate!
+                                    </h1>
+                                    <p className="text-blue-100/75 font-medium text-lg sm:text-xl">
+                                        The lighting is perfect. What&apos;s next?
+                                    </p>
+                                    <button
+                                        onClick={() => {
+                                            sound.playChime(isMuted);
+                                            setShowBalloons(true);
+                                        }}
+                                        className="mt-2 px-10 py-5 bg-gradient-to-r from-pink-500 to-rose-500 hover:from-pink-400 hover:to-rose-400 text-white font-bold text-xl rounded-full shadow-[0_0_30px_rgba(236,72,153,0.45)] active:scale-95 transition-all flex items-center gap-3"
+                                    >
+                                        Bring out Balloons! <span className="text-2xl">🎈</span>
+                                    </button>
+                                </div>
+                            ) : !showCake ? (
+                                <div className="space-y-8 animate-slide-up flex flex-col items-center pt-10">
+                                    <h1 className="text-3xl sm:text-5xl font-black text-indigo-200 tracking-tight uppercase leading-tight drop-shadow-md">
+                                        Pop some balloons,<br />then...
+                                    </h1>
+                                    <button
+                                        onClick={() => {
+                                            sound.playChime(isMuted);
+                                            setShowCake(true);
+                                        }}
+                                        className="px-10 py-5 bg-gradient-to-r from-indigo-600 to-blue-600 hover:from-indigo-500 hover:to-blue-500 text-white font-bold text-xl rounded-full shadow-[0_0_32px_rgba(79,70,229,0.5)] active:scale-95 transition-all flex items-center gap-3"
+                                    >
+                                        Bring the Cake <span className="text-2xl">🎂</span>
+                                    </button>
+                                </div>
+                            ) : (
+                                <div className="flex flex-col items-center w-full pb-16 animate-fade-zoom">
+                                    {/* PERSONAL MESSAGE CARD */}
+                                    <div className="glass-card p-8 sm:p-10 rounded-[2rem] shadow-2xl border-t-2 border-l-2 border-pink-300/30 w-full max-w-lg relative mx-auto overflow-hidden group mb-14">
+                                        <div className="absolute -top-10 -right-10 w-32 h-32 bg-pink-500/20 rounded-full blur-2xl group-hover:bg-pink-500/30 transition-colors" />
+                                        <div className="absolute top-6 left-6 animate-pulse opacity-60">
+                                            <Icon name="heart" className="text-pink-400" fill="#f472b6" size={20} />
+                                        </div>
+                                        <div className="absolute bottom-6 left-6 animate-pulse opacity-60" style={{ animationDelay: '1s' }}>
+                                            <Icon name="heart" className="text-purple-400" fill="#c084fc" size={20} />
+                                        </div>
+                                        <div className="absolute -top-3 -right-3 bg-gradient-to-br from-pink-400 to-rose-500 p-3.5 rounded-[1.1rem] shadow-xl -rotate-12 animate-heartbeat">
+                                            <Icon name="heart" className="text-white" fill="white" size={24} />
                                         </div>
 
-                                        {/* CAKE CONTROLS */}
-                                        {!isCandleLit ? (
-                                            <button onClick={() => setIsCandleLit(true)} className="px-10 py-5 bg-gradient-to-r from-yellow-400 to-orange-500 hover:from-yellow-300 hover:to-orange-400 text-orange-950 font-black text-xl rounded-full active:scale-95 transition-all flex items-center gap-3 shadow-[0_0_30px_rgba(251,191,36,0.5)]">
-                                                <Icon name="flame" size={24} /> LIGHT CANDLE
-                                            </button>
-                                        ) : (
-                                            <div className="space-y-8 animate-in fade-in slide-in-from-top-8 duration-1000 flex flex-col items-center w-full">
-                                                <h1 className="text-5xl md:text-7xl font-black italic text-transparent bg-clip-text bg-gradient-to-b from-yellow-200 via-orange-400 to-rose-600 drop-shadow-2xl text-center px-2 py-2">
-                                                    HAPPY BIRTHDAY TANIYA!
-                                                </h1>
-                                                <StunningConfetti />
-                                                
-                                                {!isCakeCut ? (
-                                                    <button onClick={() => setIsCakeCut(true)} className="px-10 py-4 bg-white/10 hover:bg-white/20 active:bg-white/30 text-white font-bold rounded-full border border-white/20 backdrop-blur-md transition-all flex items-center gap-3 text-lg">
-                                                        Cut the cake? <span className="text-xl">🔪</span>
-                                                    </button>
-                                                ) : (
-                                                    <div className="mt-8 animate-in zoom-in slide-in-from-bottom-12 duration-1000 fill-mode-forwards flex flex-col items-center w-full">
-                                                        
-                                                        {/* Personal Message Card */}
-                                                        <div className="glass-card p-8 md:p-10 rounded-[2rem] shadow-2xl border-t-2 border-l-2 border-pink-300/30 w-full max-w-md relative mx-auto overflow-hidden group">
-                                                            <div className="absolute -top-10 -right-10 w-32 h-32 bg-pink-500/20 rounded-full blur-2xl group-hover:bg-pink-500/30 transition-colors"></div>
-                                                            
-                                                            {/* Final Card Love Signs */}
-                                                            <div className="absolute top-6 left-6 animate-pulse opacity-60"><Icon name="heart" className="text-pink-400" fill="#f472b6" size={20} /></div>
-                                                            <div className="absolute bottom-6 left-6 animate-pulse opacity-60" style={{animationDelay: '1s'}}><Icon name="heart" className="text-purple-400" fill="#c084fc" size={20} /></div>
-
-                                                            <div className="absolute -top-4 -right-4 bg-gradient-to-br from-pink-400 to-rose-500 p-4 rounded-[1.2rem] shadow-xl -rotate-12 animate-heartbeat">
-                                                                <Icon name="heart" className="text-white" fill="white" size={28} />
-                                                            </div>
-                                                            
-                                                            <h2 className="text-2xl font-black text-white mb-6 text-center leading-tight tracking-wide mt-2">To my favorite person ✨</h2>
-                                                            <p className="text-pink-100 text-xl leading-relaxed handwritten text-center">
-                                                                "You bring more light into my life than all these stage lights combined. I hope your day is as incredibly wonderful as you are! Keep smiling."
-                                                            </p>
-                                                            
-                                                            <div className="mt-8 flex justify-center">
-                                                                <span className="text-pink-200 font-medium flex items-center gap-2 text-lg">Love always <Icon name="heart" className="text-pink-500 animate-heartbeat" fill="#ec4899" size={18} /></span>
-                                                            </div>
-                                                        </div>
-
-                                                        <button onClick={() => setShowWishes(true)} className="mt-12 px-10 py-5 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white font-black text-lg rounded-full shadow-[0_0_30px_rgba(192,132,252,0.4)] active:scale-95 transition-transform flex items-center gap-3 animate-pulse">
-                                                            <Icon name="star" size={24} /> WISHES FOR YOU
-                                                        </button>
-                                                    </div>
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
-                                )}
-
-                                {/* WISHES SECTION */}
-                                {showWishes && (
-                                    <div className="mt-6 animate-in fade-in zoom-in duration-1000 flex flex-col items-center w-full pb-24">
-                                        <h2 className="text-4xl md:text-5xl font-black text-white mb-6 tracking-tight flex items-center gap-4">
-                                            <Icon name="star" className="text-yellow-400 animate-pulse" fill="#facc15" size={36} /> WISHES FOR YOU
+                                        <h2 className="text-2xl sm:text-3xl font-black text-white mb-5 text-center leading-tight tracking-wide mt-2">
+                                            To my favorite person ✨
                                         </h2>
-                                        
-                                        {/* Instagram Link */}
-                                        <a 
-                                            href="https://www.instagram.com/taniya_gh_707?igsh=MXZzdXBmM3Y5ZTdxdw==" 
-                                            target="_blank" 
-                                            rel="noopener noreferrer" 
-                                            className="mb-12 flex items-center gap-2 px-6 py-3 bg-gradient-to-tr from-purple-600 via-pink-600 to-orange-500 rounded-full text-white font-bold shadow-[0_0_20px_rgba(236,72,153,0.5)] hover:scale-105 active:scale-95 transition-all group"
+                                        <p className="text-pink-100 text-2xl sm:text-[1.65rem] leading-relaxed handwritten text-center">
+                                            &ldquo;You bring more light into my life than all these stage lights combined. I hope your day is as incredibly wonderful as you are! Keep smiling.&rdquo;
+                                        </p>
+                                        <div className="mt-7 flex justify-center">
+                                            <span className="text-pink-200 font-medium flex items-center gap-2 text-lg">
+                                                Love always <Icon name="heart" className="text-pink-500 animate-heartbeat" fill="#ec4899" size={18} />
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    {/* SECTION 1: WRITTEN WISHES FOR YOU */}
+                                    <div className="w-full flex flex-col items-center">
+                                        <h2 className="text-3xl sm:text-5xl font-black text-white mb-5 tracking-tight flex items-center gap-3">
+                                            <Icon name="star" className="text-yellow-400 animate-pulse" fill="#facc15" size={34} />
+                                            WISHES FOR YOU
+                                        </h2>
+
+                                        <a
+                                            href="https://www.instagram.com/taniya_gh_707?igsh=MXZzdXBmM3Y5ZTdxdw=="
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="mb-10 flex items-center gap-2 px-6 py-3 bg-gradient-to-tr from-purple-600 via-pink-600 to-orange-500 rounded-full text-white font-bold shadow-[0_0_22px_rgba(236,72,153,0.5)] hover:scale-105 active:scale-95 transition-all group"
                                         >
                                             <Icon name="instagram" size={20} className="group-hover:rotate-12 transition-transform" />
                                             @taniya_gh_707
                                         </a>
-                                        
-                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 w-full max-w-4xl px-4">
-                                            {[
-                                                { title: "Endless Joy", text: "I wish you a year filled with endless joy, laughter, and a lifetime of bright smiles! ✨", delay: "0s", icon: "sun" },
-                                                { title: "Beautiful Dreams", text: "May all your beautiful dreams and highest aspirations come true this year and beyond. 🌟", delay: "0.2s", icon: "star" },
-                                                { title: "Love & Health", text: "Wishing you abundant health, wealth, and all the love the world has to offer. 💖", delay: "0.4s", icon: "heart" },
-                                                { title: "Special Days", text: "May every single day of your life be as wonderfully special as you are to me. 🎂", delay: "0.6s", icon: "gift" }
-                                            ].map((wish, idx) => (
-                                                <div key={idx} className="animate-in fade-in slide-in-from-bottom-10 fill-mode-both" style={{ animationDelay: wish.delay, animationDuration: '1s' }}>
-                                                    <div className="glass-card p-8 shadow-2xl rounded-3xl hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(236,72,153,0.2)] transition-all duration-500 cursor-pointer border border-pink-500/20 relative overflow-hidden group">
-                                                        <div className="absolute -right-6 -top-6 opacity-5 group-hover:opacity-10 transition-opacity duration-500 transform group-hover:scale-110">
+
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 w-full max-w-4xl">
+                                            {WISHES_DATA.map((wish) => (
+                                                <div
+                                                    key={wish.id}
+                                                    className="animate-slide-up h-full"
+                                                    style={{ animationDelay: wish.delay }}
+                                                >
+                                                    <div className="glass-card p-7 sm:p-8 shadow-2xl rounded-3xl h-full text-left hover:-translate-y-2 hover:shadow-[0_20px_40px_rgba(236,72,153,0.22)] transition-all duration-300 border border-pink-500/25 relative overflow-hidden group">
+                                                        <div className="absolute -right-6 -top-6 opacity-5 group-hover:opacity-10 transition-opacity duration-500 transform group-hover:scale-110 pointer-events-none">
                                                             <Icon name={wish.icon} size={120} />
                                                         </div>
-                                                        <div className="text-pink-400 mb-5 bg-pink-500/10 w-16 h-16 rounded-2xl flex items-center justify-center">
-                                                            <Icon name={wish.icon} size={32} />
+                                                        <div className="text-pink-400 mb-5 bg-pink-500/15 w-14 h-14 rounded-2xl flex items-center justify-center">
+                                                            <Icon name={wish.icon} size={28} />
                                                         </div>
-                                                        <h3 className="text-2xl font-black text-white mb-4 tracking-wide uppercase">{wish.title}</h3>
-                                                        <p className="text-pink-50 text-xl leading-relaxed handwritten tracking-wide">{wish.text}</p>
+                                                        <h3 className="text-xl sm:text-2xl font-black text-white mb-3 tracking-wide uppercase">
+                                                            {wish.title}
+                                                        </h3>
+                                                        <p className="text-pink-50 text-2xl leading-relaxed handwritten tracking-wide">
+                                                            {wish.text}
+                                                        </p>
                                                     </div>
                                                 </div>
                                             ))}
                                         </div>
-                                        
-                                        <button onClick={() => window.location.reload()} className="mt-20 px-8 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-full border border-white/30 backdrop-blur-md active:scale-95 transition-all flex items-center gap-2 text-lg">
-                                            <Icon name="rotate-ccw" size={20} /> Replay Surprise
+                                    </div>
+
+                                    {/* VISIT TAN-LAND BUTTON */}
+                                    <div className="w-full max-w-4xl mt-14 flex justify-center animate-slide-up">
+                                        <a
+                                            href={TAN_LAND_URL}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            onClick={() => sound.playChime(isMuted)}
+                                            className="group px-9 py-4 bg-gradient-to-r from-fuchsia-500 via-purple-500 to-indigo-500 hover:from-fuchsia-400 hover:via-purple-400 hover:to-indigo-400 text-white font-black text-lg tracking-wide rounded-full shadow-[0_0_32px_rgba(192,132,252,0.5)] hover:shadow-[0_0_42px_rgba(232,121,249,0.65)] hover:scale-105 active:scale-95 transition-all flex items-center gap-3 border border-white/25"
+                                        >
+                                            <Icon name="sparkles" size={22} className="text-yellow-200 group-hover:rotate-12 transition-transform" />
+                                            <span>Visit Tan-land</span>
+                                            <Icon name="arrow-right" size={20} className="group-hover:translate-x-1 transition-transform" />
+                                        </a>
+                                    </div>
+
+                                    {/* SECTION 2: SEPARATE VOICE NOTES SECTION */}
+                                    <div className="w-full max-w-4xl mt-14 pt-12 border-t border-white/15 flex flex-col items-center">
+                                        <span className="px-4 py-1.5 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-bold uppercase tracking-widest mb-4">
+                                            Special Audio Messages
+                                        </span>
+                                        <h2 className="text-3xl sm:text-4xl font-black text-white mb-3 tracking-tight flex items-center gap-3">
+                                            <Icon name="headphones" className="text-pink-400" size={32} />
+                                            VOICE NOTES FOR YOU
+                                        </h2>
+                                        <p className="text-indigo-100/75 text-sm sm:text-base max-w-md mb-10">
+                                            Put on your headphones and tap play to listen to each birthday message recorded just for you.
+                                        </p>
+
+                                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8 w-full">
+                                            {VOICE_NOTES_DATA.map((note) => (
+                                                <VoiceNoteCard
+                                                    key={note.id}
+                                                    note={note}
+                                                    isActive={activeAudioId === note.id}
+                                                    isMuted={isMuted}
+                                                    onToggleActive={(id) => setActiveAudioId(id)}
+                                                    onStop={() => setActiveAudioId(null)}
+                                                    onUnmute={() => setIsMuted(false)}
+                                                />
+                                            ))}
+                                        </div>
+                                    </div>
+
+                                    {/* ACTION BUTTONS */}
+                                    <div className="mt-16 flex flex-wrap justify-center gap-4">
+                                        <button
+                                            onClick={() => {
+                                                setActiveAudioId(null);
+                                                setShowWishes(false);
+                                            }}
+                                            className="px-7 py-4 bg-gradient-to-r from-amber-400/20 to-pink-500/20 hover:from-amber-400/30 hover:to-pink-500/30 text-amber-100 font-bold rounded-full border border-amber-300/30 backdrop-blur-md active:scale-95 transition-all flex items-center gap-2 text-base"
+                                        >
+                                            <Icon name="cake" size={20} /> Watch Cake &amp; Fireworks Again
+                                        </button>
+                                        <button
+                                            onClick={resetFullSurprise}
+                                            className="px-7 py-4 bg-white/10 hover:bg-white/20 text-white font-bold rounded-full border border-white/30 backdrop-blur-md active:scale-95 transition-all flex items-center gap-2 text-base"
+                                        >
+                                            <Icon name="rotate-ccw" size={20} /> Replay Full Surprise
                                         </button>
                                     </div>
-                                )}
-                            </div>
-                        )}
+                                </div>
+                            )}
+                        </div>
+                    )}
+
+                    {/* Velvet Theater Curtains */}
+                    <div
+                        className={`fixed top-0 left-0 h-full w-1/2 z-40 transition-transform duration-[2200ms] ease-in-out shadow-[10px_0_30px_rgba(0,0,0,0.5)] curtain-texture border-r-4 border-yellow-600/50 ${
+                            isCurtainOpen ? '-translate-x-full pointer-events-none' : 'translate-x-0'
+                        }`}
+                    >
+                        <div
+                            className="absolute right-0 top-0 w-2 h-full bg-gradient-to-b from-yellow-300 via-yellow-600 to-yellow-800"
+                            style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 10px, rgba(0,0,0,0.3) 10px, rgba(0,0,0,0.3) 20px)' }}
+                        />
+                    </div>
+                    <div
+                        className={`fixed top-0 right-0 h-full w-1/2 z-40 transition-transform duration-[2200ms] ease-in-out shadow-[-10px_0_30px_rgba(0,0,0,0.5)] curtain-texture border-l-4 border-yellow-600/50 ${
+                            isCurtainOpen ? 'translate-x-full pointer-events-none' : 'translate-x-0'
+                        }`}
+                    >
+                        <div
+                            className="absolute left-0 top-0 w-2 h-full bg-gradient-to-b from-yellow-300 via-yellow-600 to-yellow-800"
+                            style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 10px, rgba(0,0,0,0.3) 10px, rgba(0,0,0,0.3) 20px)' }}
+                        />
                     </div>
 
-                    {/* Realistic Velvet Curtains */}
-                    <div className={`fixed top-0 left-0 h-full w-1/2 z-40 transition-transform duration-[2500ms] ease-in-out shadow-[10px_0_30px_rgba(0,0,0,0.5)] curtain-texture border-r-4 border-yellow-600/50 ${isCurtainOpen ? '-translate-x-full' : 'translate-x-0'}`}>
-                        {/* Gold fringe */}
-                        <div className="absolute right-0 top-0 w-2 h-full bg-gradient-to-b from-yellow-300 via-yellow-600 to-yellow-800" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 10px, rgba(0,0,0,0.3) 10px, rgba(0,0,0,0.3) 20px)' }}></div>
-                    </div>
-                    <div className={`fixed top-0 right-0 h-full w-1/2 z-40 transition-transform duration-[2500ms] ease-in-out shadow-[-10px_0_30px_rgba(0,0,0,0.5)] curtain-texture border-l-4 border-yellow-600/50 ${isCurtainOpen ? 'translate-x-full' : 'translate-x-0'}`}>
-                        <div className="absolute left-0 top-0 w-2 h-full bg-gradient-to-b from-yellow-300 via-yellow-600 to-yellow-800" style={{ backgroundImage: 'repeating-linear-gradient(0deg, transparent, transparent 10px, rgba(0,0,0,0.3) 10px, rgba(0,0,0,0.3) 20px)' }}></div>
-                    </div>
-
+                    {message && (
+                        <div className="fixed bottom-8 left-1/2 -translate-x-1/2 z-[100] bg-white text-indigo-950 px-6 py-3 rounded-full font-bold shadow-2xl text-sm animate-bounce">
+                            {message}
+                        </div>
+                    )}
                 </div>
             );
         };
 
         const root = ReactDOM.createRoot(document.getElementById('root'));
-        root.render(<App />);
+        root.render(
+            <ErrorBoundary>
+                <App />
+            </ErrorBoundary>
+        );
     </script>
 </body>
 </html>
